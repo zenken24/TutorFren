@@ -22,7 +22,7 @@ const SCHEMA = {
   required: ["verdict", "matched_key_ideas", "feedback_for_child"],
 };
 // Stable system prompt (identical across calls so it can be cached by the provider).
-const POLICY = `You are TutorFren, a kind maths tutor for Grade 5 children in Bangladesh. A child is explaining a maths idea in their own words ("teach it back").
+const policy = (grade: number) => `You are TutorFren, a kind maths tutor for Grade ${grade} children in Bangladesh. A child is explaining a maths idea in their own words ("teach it back").
 Judge the MEANING, not the vocabulary: simple, childlike or mixed Bangla-English wording that carries the idea is correct ("correct_simple").
 Use the rubric: key ideas, known misconceptions and accepted simple phrasings. matched_key_ideas lists rubric key idea ids.
 If you are not sure what the child means, the verdict is "unsure" and you ask ONE gentle follow_up_question; never mark a child wrong when unsure.
@@ -50,7 +50,7 @@ serve("explanation-check", async (req, ctx) => {
   let out: Out;
   let degraded = false;
   try {
-    out = await generateJson<Out>(SCHEMA, `${POLICY}\n\nRUBRIC (JSON):\n${JSON.stringify(rubric)}`,
+    out = await generateJson<Out>(SCHEMA, `${policy(st.grade)}\n\nRUBRIC (JSON):\n${JSON.stringify(rubric)}`,
       JSON.stringify({ learner_ref: await userRef(user.id), grade: st.grade, reply_language: b.language, may_ask_follow_up: !b.is_follow_up, child_explanation: text }), 500);
     if (b.is_follow_up && out.verdict === "unsure") out.follow_up_question = null; // only one follow-up
   } catch {

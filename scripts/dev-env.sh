@@ -12,5 +12,8 @@ set_kv SUPABASE_URL "$API_URL"; set_kv SUPABASE_SERVICE_ROLE_KEY "$SERVICE_ROLE_
 IP=$(ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}' || echo 127.0.0.1)
 # Phone on USB with `adb reverse tcp:54321 tcp:54321`? Then the phone reaches this computer as 127.0.0.1.
 if [ "${TF_NETWORK:-}" = "usb" ] || adb reverse --list 2>/dev/null | grep -q "tcp:54321"; then IP=127.0.0.1; echo "USB mode (adb reverse found): using 127.0.0.1"; fi
+# Keep the Google sign-in switch across rewrites
+G=$(grep '^EXPO_PUBLIC_GOOGLE_AUTH=' apps/mobile/.env 2>/dev/null || true)
 printf 'EXPO_PUBLIC_SUPABASE_URL=http://%s:54321\nEXPO_PUBLIC_SUPABASE_ANON_KEY=%s\n' "${IP:-127.0.0.1}" "$ANON_KEY" > apps/mobile/.env
+[ -z "$G" ] || echo "$G" >> apps/mobile/.env
 echo "wrote $F and apps/mobile/.env (API at http://${IP:-127.0.0.1}:54321)"

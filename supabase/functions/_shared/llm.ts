@@ -47,7 +47,7 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 
 type Input = string | Array<{ type: "text"; text: string } | { type: "audio"; data: string; mime_type: string } | { type: "image"; data: string; mime_type: string }>;
 
-async function interact(system: string, input: Input, schema?: unknown, maxTokens = 1024): Promise<string> {
+async function interact(system: string, input: Input, schema?: unknown, maxTokens = 1024, timeoutMs = 15_000): Promise<string> {
   const res = await withRetry(() =>
     ai().interactions.create({
       model: model(),
@@ -58,7 +58,7 @@ async function interact(system: string, input: Input, schema?: unknown, maxToken
       // low thinking: fast replies, and the thinking does not eat the output budget (which cut JSON off)
       generation_config: { max_output_tokens: Math.max(maxTokens, 1024), thinking_level: (env("GEMINI_THINKING") ?? "low") as "low" },
       ...(schema ? { response_format: { type: "text" as const, mime_type: "application/json", schema } } : {}),
-    }, { timeout_ms: 15_000 })
+    }, { timeout_ms: timeoutMs })
   );
   const text = res.output_text?.trim();
   if (!text) throw new LlmBlocked("empty");
@@ -95,4 +95,9 @@ export async function embed(texts: string[], taskType: "RETRIEVAL_DOCUMENT" | "R
 /** Vision helper for content scripts (textbook pages are not personal data; dev key is fine). */
 export function readImage(base64: string, mimeType: string, system: string, prompt: string, maxTokens = 2048): Promise<string> {
   return interact(system, [{ type: "image", data: base64, mime_type: mimeType }, { type: "text", text: prompt }], undefined, maxTokens);
+}
+/** Vision + structured JSON for content scripts (textbook pages are not personal data; dev key is fine). */
+export async function readImageJson<T>(base64: string, mimeType: string, system: string, prompt: string, schema: unknown, maxTokens = 4096): Promise<T> {
+  const text = await interact(system, [{ type: "image", data: base64, mime_type: mimeType }, { type: "text", text: prompt }], schema, maxTokens, 90_000);
+  try { return JSON.parse(text) as T; } catch { throw new LlmBlocked("bad_json"); }
 }

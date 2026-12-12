@@ -189,3 +189,31 @@ Deno.test("language: question text is never shown in the other language", () => 
     if (bn.status === "resolved" && bn.match.question_text && q.text_en && !q.text_bn) throw new Error(`English text leaked into Bangla for ${b.id}`);
   }
 });
+
+// ---- "Exercise c.s" sets (Class 6 style), synthetic index
+Deno.test("section sets: 'exercise 1.2' and 'exercise 1.2 question 3' resolve to the set / its question", () => {
+  const q = (n: number, page: number) => ({ number: n, printed_page: page, pdf_page: page + 7, text_en: `Q${n}`, text_bn: `প্রশ্ন ${n}`, text_source: "vision" as const, text_verified: false, sub_items: [] });
+  const set = (id: string, sec: string, page: number) => ({
+    id, kind: "let_us_do" as const, number: null, chapter: 1, lesson_id: "g6-c1-l1", label_en: `Exercise ${sec}`, label_bn: `অনুশীলনী ${sec}`,
+    section_en: sec, section_bn: sec, printed_pages: [page], pdf_pages: [page + 7], verified: false, questions: [q(1, page), q(2, page), q(3, page)],
+  });
+  const ix = {
+    schema_version: 1,
+    book: { id: "t", title_en: "t", title_bn: "t", grade: 6, subject: "mathematics", edition: "t", source_label_en: "T", source_label_bn: "T",
+      page_map: { ranges: [{ pdf_from: 8, pdf_to: 40, printed_from: 1, printed_to: 33, offset: -7 }] } },
+    naming: {},
+    chapters: [{ number: 1, title_en: "One", title_bn: "এক", printed_pages: [1, 30], pdf_pages: [8, 37], let_us_do_block_ids: [], let_us_try_block_ids: [], verified: false,
+      lessons: [{ id: "g6-c1-l1", number: 1, title_en: "L", title_bn: "প", title_bn_source: "derived", concept_id: "g6m-c1-x", printed_pages: [1, 30], pdf_pages: [8, 37], block_ids: ["c1-ex1-1", "c1-ex1-2"] }] }],
+    blocks: [set("c1-ex1-1", "1.1", 6), set("c1-ex1-2", "1.2", 12)],
+  } as unknown as TextbookIndex;
+  const r = createResolver(ix);
+  const a = r.resolve(parseReference("exercise 1.2"), "en", {});
+  assertEquals(a.status, "resolved");
+  if (a.status === "resolved") assertEquals(a.match.block_id, "c1-ex1-2");
+  const b = r.resolve(parseReference("exercise 1.2 question 3"), "en", {});
+  assertEquals(b.status, "resolved");
+  if (b.status === "resolved") { assertEquals(b.match.block_id, "c1-ex1-2"); assertEquals(b.match.question, 3); assertEquals(b.match.printed_page, 12); }
+  const c = r.resolve(parseReference("অনুশীলনী ১.১ প্রশ্ন ২"), "bn", {});
+  assertEquals(c.status, "resolved");
+  if (c.status === "resolved") { assertEquals(c.match.block_id, "c1-ex1-1"); assertEquals(c.match.question_text, "প্রশ্ন 2"); }
+});

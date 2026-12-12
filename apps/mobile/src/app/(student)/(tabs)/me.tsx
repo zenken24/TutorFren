@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSession } from "../../../lib/session";
 import { useMastery } from "../../../lib/hooks";
-import { allLessons, chapters, title } from "../../../lib/textbook";
+import { title, useBook } from "../../../lib/textbook";
 import { currentLang, num, setLanguage } from "../../../i18n";
 import { Bar, Btn, Card, Chip, Row, Screen, T } from "../../../components/ui";
 import { useVoiceConsent } from "../../../components/VoiceButton";
@@ -13,6 +13,7 @@ export default function Me() {
   const { t, i18n } = useTranslation();
   const s = useSession();
   const lang = currentLang();
+  const { allLessons, chapters } = useBook();
   const mastery = useMastery();
   const voice = useVoiceConsent();
   const rows = allLessons.map((l) => ({ l, m: mastery.data?.get(l.concept_id) })).filter((x) => x.m && x.m.evidence_count > 0);

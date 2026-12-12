@@ -332,7 +332,7 @@ max_frequency = "5s"
 #   http://127.0.0.1:54321/auth/v1/callback
 # then set enabled = true and export SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID / _SECRET before `supabase start`.
 [auth.external.google]
-enabled = false
+enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
 redirect_uri = ""
@@ -439,6 +439,8 @@ enabled = true
 # TutorFren: every function verifies the JWT itself (auth.getUser + role from public.profiles);
 # pairing-redeem is intentionally callable without a session.
 [functions.student-create]
+verify_jwt = false
+[functions.student-update-grade]
 verify_jwt = false
 [functions.consent]
 verify_jwt = false

@@ -55,6 +55,7 @@ Prompts are versioned in git together with the function code. Consent texts carr
 
 
 **RAG architecture details**
+- **Classes:** Class 5 (hand-verified index, described below) plus Classes 3, 4 and 6 (machine-extracted with Gemini vision; a guardian picks the class when adding a child and can change it later).
 - **Source:** the official NCTB Grade 5 Mathematics 2026 textbooks (Bangla and English, 190 pages each). The PDFs have no text layer, so we OCR'd locally (macOS Vision, Tesseract Bangla) and built a structured index: 10 chapters, 70 lessons, 339 exercise blocks, 486 questions, each mapped to its printed and PDF page.
 - **Chunking:** by page and pedagogical unit. There are 182 chunks, each a page summary plus worked example, tagged with chapter, lesson, concept and page.
 - **Embeddings:** gemini-embedding-001 at 768 dimensions, normalised, stored in Postgres + pgvector.
@@ -164,7 +165,7 @@ About 100% of the UI code was written by Claude Code from our specs and screen d
 
 **Bulk upload / automated flows / AI-driven extraction details**
 1. **PDF intake:** the two textbook PDFs are rendered page by page (pdftoppm, 140 dpi → WebP) and uploaded to a private Supabase Storage bucket by script.
-2. **OCR:** text is extracted locally with macOS Vision (English) and Tesseract with a Bangla model, with no textbook content sent to any API.
+2. **OCR:** Class 5 text is extracted locally with macOS Vision (English) and Tesseract with a Bangla model, with no textbook content sent to any API. Classes 3, 4 and 6 were added later: their page images were read with Gemini vision (development key, public textbook pages only, no child data) and are machine-extracted and not human-verified.
 3. **Exercise markers:** exercise markers (coloured icons for "Let us do", "Exercise", "Task") were detected by colour, and their numbers read from crop sheets.
 4. **AI extraction:** Claude read every page image to build and verify the structured index (chapter → lesson → exercise → question → page) and to write the page summaries used as RAG chunks.
 5. **At runtime:**

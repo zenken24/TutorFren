@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { callFn } from "../../../lib/supabase";
 import { useStudent } from "../../../lib/session";
-import { blockById, label, lessonById, sourceLabel, title } from "../../../lib/textbook";
+import { bookForLesson, label, title } from "../../../lib/textbook";
 import { currentLang, num } from "../../../i18n";
 import { Btn, Card, Chip, Loading, Notice, Row, Screen, T } from "../../../components/ui";
 import { OpenInBook, PageCard } from "../../../components/PageCard";
@@ -29,7 +29,8 @@ function LessonFlow({ id }: { id: string }) {
   const { client } = useStudent();
   const qc = useQueryClient();
   const lang = currentLang();
-  const lesson = lessonById(id) ?? lessonById("c1-l1")!;
+  const { blockById, lessonById, sourceLabel, firstLessonId } = bookForLesson(id);
+  const lesson = lessonById(id) ?? lessonById(firstLessonId)!;
   const [step, setStep] = useState<Step>("learn");
   const [done, setDone] = useState<Set<Step>>(new Set());
 

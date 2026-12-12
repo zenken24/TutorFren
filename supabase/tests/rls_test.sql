@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(27);
+select plan(29);
 
 -- synthetic users: guardian G, unlinked guardian U, students A (Rafi) and B (Nusrat)
 insert into auth.users (id, email) values
@@ -20,6 +20,7 @@ insert into guardian_student_links (guardian_id, student_id, is_primary, status)
 insert into consents (guardian_id, student_id, scope, text_version) values
   ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000000a', 'guardian_view', 'v1');
 insert into concepts (id, chapter, title_en, title_bn) values ('c-test', 1, 'Test concept', 'পরীক্ষা');
+insert into concepts (id, grade, chapter, title_en, title_bn) values ('c-test-g3', 3, 1, 'Class 3 test concept', 'পরীক্ষা ৩'); -- another class's book
 insert into attempts (student_id, concept_id, correct) values
   ('00000000-0000-0000-0000-00000000000a', 'c-test', true), ('00000000-0000-0000-0000-00000000000b', 'c-test', false);
 insert into explanations (student_id, concept_id, text, verdict) values
@@ -63,6 +64,10 @@ select ok((select guardian_summary('00000000-0000-0000-0000-00000000000a')::text
        and not (guardian_summary('00000000-0000-0000-0000-00000000000a') ? 'text')), 'summary has no transcript text');
 select ok((select guardian_summary('00000000-0000-0000-0000-00000000000a') ?& array['totals','chapters','active_days']), 'summary has dashboard aggregates (totals, chapters, active days)');
 select throws_ok($$select guardian_summary('00000000-0000-0000-0000-00000000000b')$$, '42501', null, 'guardian cannot summarise an unlinked child');
+select is((select (t->>'mastered')::int + (t->>'in_progress')::int + (t->>'not_started')::int from (select guardian_summary('00000000-0000-0000-0000-00000000000a')->'totals' t) x),
+          (select count(*)::int from public.concepts where grade = 5),
+          'summary counts only concepts of the child''s own class');
+select throws_ok($$update students set grade = 3 where id = '00000000-0000-0000-0000-00000000000a'$$, '42501', null, 'guardian cannot change a child''s class directly (only the server function can)');
 
 -- unlinked guardian U
 select pg_temp.login('00000000-0000-0000-0000-0000000000a2');

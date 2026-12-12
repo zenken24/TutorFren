@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { callFn } from "../../lib/supabase";
 import { useGuardian } from "../../lib/session";
 import { type Summary, useChildren } from "../../lib/guardian";
-import { chapters as bookChapters } from "../../lib/textbook";
+import { bookFor } from "../../lib/textbook";
 import { currentLang, num } from "../../i18n";
 import { GHeader } from "../../components/GuardianMenu";
 import { OpenChild } from "../../components/OpenChild";
@@ -33,9 +33,9 @@ export default function Dashboard() {
     queryFn: async () => ((await client.from("consents").select("scope").eq("student_id", child!.id).is("revoked_at", null)).data ?? []).map((r) => r.scope as string),
   });
   const canView = child?.status === "active" && (consent.data ?? []).includes("guardian_view");
-  const summary = useQuery({ queryKey: ["g-summary", child?.id], enabled: !!child && canView, retry: false, queryFn: () => callFn<Summary>(client, "guardian-summary", { student_id: child!.id }) });
+  const summary = useQuery({ queryKey: ["g-summary", child?.id, child?.grade], enabled: !!child && canView, retry: false, queryFn: () => callFn<Summary>(client, "guardian-summary", { student_id: child!.id }) });
 
-  const chapterTitle = (n: number) => { const c = bookChapters.find((x) => x.number === n); return `${num(n)}. ${c ? (lang === "bn" ? c.title_bn : c.title_en) : ""}`; };
+  const chapterTitle = (n: number) => { const c = bookFor(child?.grade).chapters.find((x) => x.number === n); return `${num(n)}. ${c ? (lang === "bn" ? c.title_bn : c.title_en) : ""}`; };
   const names = (xs?: { title_en: string; title_bn: string }[]) => (xs ?? []).map((c) => (lang === "bn" ? c.title_bn : c.title_en));
   const s = summary.data;
   const total = s ? s.totals.mastered + s.totals.in_progress + s.totals.not_started : 0;

@@ -11,6 +11,7 @@ export interface ParsedRef {
   question?: number;
   sub?: string; // "1".."30" or "a".."h"
   dotted?: boolean; // "exercise 5.3"
+  sectionQuestion?: number; // "exercise 1.2 question 3": the 3 (only used when the book has 'Exercise c.s' sets)
 }
 export interface LookupContext { chapter?: number; printedPage?: number }
 export interface Candidate {
@@ -18,6 +19,7 @@ export interface Candidate {
   label: string; question: number | null; sub: string | null;
   printed_page: number; pdf_pages: number[]; question_text: string | null;
   text_verified: boolean; lesson_id: string | null; lesson_pdf_pages: number[];
+  bn_pdf_page?: number | null;
   source_label: string;
 }
 export type LookupResult =
@@ -87,7 +89,12 @@ export function parseReference(input: string): ParsedRef | null {
 
   // exercise 5.3 / exercise 5(3) / exercise 5 / exercise
   [m, s] = take(s, new RegExp(`${L}${W.exercise}${R}${SEP}(?:${W.no}${SEP})?(\\d{1,2})\\s?[.(]\\s?(\\d{1,2})\\)?`));
-  if (m) { out.exercise = Number(m[1]); out.question = Number(m[2]); out.dotted = true; out.kind ??= "exercise"; }
+  if (m) {
+    out.exercise = Number(m[1]); out.question = Number(m[2]); out.dotted = true; out.kind ??= "exercise";
+    let m2: RegExpMatchArray | null;
+    [m2, s] = take(s, new RegExp(`${L}${W.question}${R}${SEP}(?:${W.no}${SEP})?(\\d{1,2})`));
+    if (m2) out.sectionQuestion = Number(m2[1]);
+  }
   else {
     [m, s] = take(s, new RegExp(`${L}${W.exercise}${R}(?:${SEP}(?:${W.no}${SEP})?(\\d{1,2}))?`));
     if (m) {
@@ -150,6 +157,7 @@ export function createResolver(index: TextbookIndex) {
       question: q && b.kind !== "exercise" && b.kind !== "task" ? q.number : null,
       sub: sub ?? null, printed_page: page,
       pdf_pages: q ? [q.pdf_page] : b.pdf_pages,
+      bn_pdf_page: q?.bn_pdf_page ?? null,
       question_text: text, text_verified: q?.text_verified ?? false,
       lesson_id: b.lesson_id, lesson_pdf_pages: lesson ? range(lesson.pdf_pages[0], lesson.pdf_pages[1]) : [],
       source_label: digits(`${lang === "bn" ? index.book.source_label_bn : index.book.source_label_en} · ${lang === "bn" ? "অধ্যায়" : "Ch"} ${b.chapter} · ${lang === "bn" ? "পৃ." : "p."} ${page}`, lang),
@@ -188,7 +196,17 @@ export function createResolver(index: TextbookIndex) {
     let primary: Candidate[] = [];
     let alt: Candidate[] = [];
 
-    if (p.page !== undefined) {
+    // books with 'Exercise c.s' sets (Class 6): "exercise 1.2 [question 3]" is the set labelled 1.2
+    const secBlocks = p.dotted && p.exercise !== undefined && p.question !== undefined
+      ? index.blocks.filter((b) => b.section_en === `${p.exercise}.${p.question}`) : [];
+    if (secBlocks.length) {
+      const qn = p.sectionQuestion;
+      primary = secBlocks.flatMap((b) => {
+        if (qn === undefined) return [cand(b, null, null, lang)];
+        const qq = b.questions.find((x) => x.number === qn);
+        return qq ? [cand(b, qq, p.sub && qq.sub_items.some((x) => x.label === p.sub) ? p.sub : null, lang)] : [];
+      });
+    } else if (p.page !== undefined) {
       const onPage = (b: Block) => b.printed_pages.includes(p.page!);
       if (p.task !== undefined) primary = inMarkers("task", p.task, onPage, item, lang);
       else if (p.exercise !== undefined) primary = inMarkers("exercise", p.exercise, onPage, item, lang);

@@ -36,3 +36,19 @@
     scrubber to use when it is added.
 18. The app has not been run on a device or simulator in this build (none available on the build machine). It
     typechecks, lints, passes its Jest tests and produces an Android bundle with `expo export`.
+19. **Classes 3, 4, 5 and 6.** `students.grade` is one of 3/4/5/6, chosen when the guardian adds the child and changeable
+    later by the PRIMARY guardian through the `student-update-grade` function (server-checked sign-in within 5 minutes,
+    audited). Students cannot change it (no column grant; pgTAP-tested). Switching class keeps progress for the other
+    class; the dashboard, planner, retrieval and "next step" only use the child's current class.
+20. **Ids stay unique across classes without schema changes:** Class 5 keeps its original ids; the other classes
+    prefix lesson ids (`g3-c1-l1`) and concept ids (`g3m-c1-...`). `concepts.grade` and the `match_chunks(p_grade)`
+    filter keep classes apart. Page images: Class 5 at `{bn,en}/pNNN.webp`, others at `g{N}/{bn,en}/pNNN.webp`.
+21. **Classes 3, 4 and 6 are machine-extracted, not hand-built.** Their PDFs have no text layer. Each page image is read
+    by Gemini vision (`content/scripts/extract-pages.ts`: printed page, headings, summary, practice items), lessons are
+    segmented per chapter by `segment-lessons.ts`, and `build_books.py` assembles `content/textbook/g<N>/index.json`.
+    Everything from this path is flagged `verified: false`. The textbooks are public curriculum, not children's data, so
+    `GEMINI_API_KEY_DEV` is used (decision 8 - "no textbook content sent to any API" - is true for Class 5 only).
+22. **Numbered practice items become "Exercise n" marker blocks** (one question, sub-items = the printed parts), the same
+    shape as Class 5, so the resolver and the app need no new concept. "Exercise c.s" sets (Class 6) are numbered question sets.
+23. **Practice items for Classes 3, 4, 6 are generated per lesson** by `lesson-content` (answers stay on the server);
+    only Class 5 has the seeded, computed arithmetic items (decision 14).

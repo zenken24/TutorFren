@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { callFn } from "../../../lib/supabase";
 import { useStudent } from "../../../lib/session";
 import { useMastery } from "../../../lib/hooks";
-import { lessonByConcept, title } from "../../../lib/textbook";
+import { title, useBook } from "../../../lib/textbook";
 import { currentLang, num } from "../../../i18n";
 import { Icon } from "../../../components/Icon";
 import { Btn, Card, Chip, errorKey, Loading, MasteryBadge, Notice, Ring, Row, Screen, T, type BadgeKind } from "../../../components/ui";
@@ -17,6 +17,7 @@ export default function Today() {
   const { t, i18n } = useTranslation();
   const { client, child } = useStudent();
   const lang = currentLang();
+  const { lessonByConcept } = useBook();
   const next = useQuery({ queryKey: ["next", child.id, i18n.language], queryFn: () => callFn<Next>(client, "tutor-turn", { mode: "next", language: lang }) });
   const mastery = useMastery();
   const exam = useQuery({ queryKey: ["exam", child.id], queryFn: async () => (await client.from("exam_plans").select("exam_name,exam_date").gte("exam_date", new Date().toISOString().slice(0, 10)).order("exam_date").limit(1)).data?.[0] ?? null });

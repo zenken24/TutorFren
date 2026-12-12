@@ -6,7 +6,7 @@ import { loadMastery, studentInfo } from "../_shared/learner.ts";
 import { buildPlan, daysBetween } from "../_shared/planner.ts";
 const Body = z.strictObject({
   exam_name: z.string().trim().min(1).max(80), exam_date: z.iso.date(), total_marks: z.number().int().min(5).max(200),
-  chapters: z.array(z.number().int().min(1).max(10)).min(1).max(10), language: z.enum(["bn", "en"]),
+  chapters: z.array(z.number().int().min(1).max(20)).min(1).max(20), language: z.enum(["bn", "en"]),
   question_pattern: z.strictObject({ short: z.number().int().min(0).max(40).optional(), long: z.number().int().min(0).max(20).optional() }),
 });
 serve("exam-planner", async (req, ctx) => {
@@ -15,11 +15,12 @@ serve("exam-planner", async (req, ctx) => {
   ctx.setUser(user.id);
   await rateLimit(admin, `planner:${user.id}`, 10, 3600);
   const b = await body(req, Body);
-  if (!(await studentInfo(admin, user.id))) throw new HttpError(403, "account_inactive");
+  const st = await studentInfo(admin, user.id);
+  if (!st) throw new HttpError(403, "account_inactive");
   const today = new Date().toISOString().slice(0, 10);
   if (daysBetween(today, b.exam_date) < 1 || daysBetween(today, b.exam_date) > 180) throw new HttpError(400, "invalid_date");
   const chapters = [...new Set(b.chapters)];
-  const { data: concepts } = await admin.from("concepts").select("id,chapter,title_en,title_bn").in("chapter", chapters);
+  const { data: concepts } = await admin.from("concepts").select("id,chapter,title_en,title_bn").eq("grade", st.grade).in("chapter", chapters);
   if (!concepts?.length) throw new HttpError(400, "unknown_chapters");
   const { data: items } = await admin.from("items").select("id,concept_id,difficulty,prompt").eq("language", b.language).in("concept_id", concepts.map((c) => c.id));
   const chapterOf = Object.fromEntries(concepts.map((c) => [c.id, c.chapter]));

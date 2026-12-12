@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { callFn } from "../../../lib/supabase";
 import { useStudent } from "../../../lib/session";
-import { chapters, title } from "../../../lib/textbook";
+import { title, useBook } from "../../../lib/textbook";
 import { currentLang, num } from "../../../i18n";
 import { Btn, Card, Chip, errorKey, Field, Loading, Notice, Row, Screen, T } from "../../../components/ui";
 
@@ -16,6 +16,7 @@ export default function Exams() {
   const { client, child } = useStudent();
   const qc = useQueryClient();
   const lang = currentLang();
+  const { chapters } = useBook();
   const saved = useQuery({ queryKey: ["exam-plan", child.id], queryFn: async () => ((await client.from("exam_plans").select("exam_name,exam_date,workbook,routine").order("created_at", { ascending: false }).limit(1)).data?.[0] ?? null) as Plan | null });
   const [form, setForm] = useState(false);
   const [name, setName] = useState("");

@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { badgeOf, useMastery } from "../../../lib/hooks";
-import { blocks, chapters, label, title } from "../../../lib/textbook";
+import { label, title, useBook } from "../../../lib/textbook";
 import { currentLang, num } from "../../../i18n";
 import { Card, Chip, MasteryBadge, Row, Screen, T } from "../../../components/ui";
 
@@ -12,6 +12,7 @@ export default function Chapter() {
   const { t } = useTranslation();
   const { n } = useLocalSearchParams<{ n: string }>();
   const lang = currentLang();
+  const { blocks, chapters } = useBook();
   const mastery = useMastery();
   const ch = chapters.find((c) => c.number === Number(n)) ?? chapters[0];
   const recommended = ch.lessons.find((l) => badgeOf(mastery.data?.get(l.concept_id)) !== "mastered");

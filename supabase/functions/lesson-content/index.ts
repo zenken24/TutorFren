@@ -10,11 +10,8 @@ import { adminClient, body, HttpError, json, rateLimit, requireUser, serve } fro
 import { generateJson } from "../_shared/llm.ts";
 import { studentInfo } from "../_shared/learner.ts";
 import { inLanguage, languageRule } from "../_shared/language.ts";
-import type { TextbookIndex } from "../_shared/textbook/types.ts";
-import raw from "../_shared/textbook/index.json" with { type: "json" };
+import { findLesson } from "../_shared/textbook/books.ts";
 
-const index = raw as unknown as TextbookIndex;
-const lessons = index.chapters.flatMap((c) => c.lessons.map((l) => ({ ...l, chapter: c.number })));
 const Body = z.strictObject({ lesson_id: z.string().max(40), language: z.enum(["bn", "en"]) });
 
 const VISUAL = {
@@ -43,7 +40,7 @@ const SCHEMA = {
   },
   required: ["intro", "steps", "examples", "easy_problem", "practice", "check"],
 };
-const POLICY = `You write the "Learn" step of a maths lesson for Grade 5 children in Bangladesh (NCTB Class 5 Elementary Mathematics).
+const policy = (grade: number) => `You write the "Learn" step of a maths lesson for Grade ${grade} children in Bangladesh (NCTB Class ${grade} Mathematics).
 Use ONLY the TEXTBOOK PAGES given; do not invent facts or methods that are not there.
 - steps: 3-6 small steps that build the idea from the very start, like a teacher at the board. Example for adding:
   1) here are two numbers (counters 3 and 4), 2) put them together (counters 3 + 4), 3) count all of them (result 7),
@@ -56,7 +53,7 @@ Use ONLY the TEXTBOOK PAGES given; do not invent facts or methods that are not t
   (e.g. "7", "3/4", "12 r 2"), 2 hints that guide without giving the answer.
 - practice: 3 problems, difficulty 1, 2 and 3. check: one new problem at medium-hard level. Short answers, 1-2 hints each.
 - Write EVERYTHING (titles, text, examples, problems, answers, hints, visual lines) in the requested language only.
-  Bangla: Bangla script and Bangla digits (০-৯), simple words a 10-year-old uses, no English words or Latin letters.
+  Bangla: Bangla script and Bangla digits (০-৯), simple words a child of this class uses, no English words or Latin letters.
   The textbook pages are in English: translate them, never copy English text into Bangla content. English: English only.
 - Plain style: no exclamation marks, no emoji, no filler.`;
 
@@ -68,8 +65,9 @@ serve("lesson-content", async (req, ctx) => {
   const user = await requireUser(req, admin, ["student"]);
   ctx.setUser(user.id);
   const b = await body(req, Body);
-  const lesson = lessons.find((l) => l.id === b.lesson_id);
-  if (!lesson) throw new HttpError(404, "not_found");
+  const found = findLesson(b.lesson_id); // lesson ids are unique across classes
+  if (!found) throw new HttpError(404, "not_found");
+  const { lesson, grade } = found;
 
   const { data: cached } = await admin.from("lesson_content").select("content").eq("lesson_id", lesson.id).eq("language", b.language).maybeSingle();
   if (cached) return json({ lesson_id: lesson.id, ...(cached.content as Record<string, unknown>) });
@@ -86,7 +84,7 @@ serve("lesson-content", async (req, ctx) => {
   // the language rule goes LAST; the result is checked and regenerated once if it came back in the wrong language
   for (let attempt = 0; attempt < 2 && !out; attempt++) {
     let o: Content;
-    try { o = await generateJson<Content>(SCHEMA, `${POLICY}\n\n${languageRule(b.language)}`, input, 6000); }
+    try { o = await generateJson<Content>(SCHEMA, `${policy(grade)}\n\n${languageRule(b.language)}`, input, 6000); }
     catch { throw new HttpError(503, "content_unavailable"); }
     const visibleText = JSON.stringify([o.intro, o.steps, o.examples, o.easy_problem, o.practice, o.check])
       .replace(/"(title|text|visual|type|groups|op|result|numerator|denominator|lines|problem|answer|steps|prompt|hints|difficulty|counters|equation|fraction|column|none)"/g, "");
