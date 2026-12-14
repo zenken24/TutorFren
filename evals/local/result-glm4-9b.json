@@ -1,0 +1,10 @@
+{
+  "model": "glm4:9b",
+  "parameters": "9.4B",
+  "quantization": "Q4_0",
+  "cases": 62,
+  "correct": 23,
+  "accuracy": 0.371,
+  "invalid": 0,
+  "avg_seconds": 4.6
+}

@@ -1,0 +1,24 @@
+{
+  "queries": 40,
+  "grade": 5,
+  "results": {
+    "page": {
+      "chunks": 182,
+      "recall@1": 0.9,
+      "recall@4": 0.975,
+      "mrr@4": 0.933
+    },
+    "lesson": {
+      "chunks": 103,
+      "recall@1": 0.85,
+      "recall@4": 0.975,
+      "mrr@4": 0.902
+    },
+    "contextual": {
+      "chunks": 103,
+      "recall@1": 0.85,
+      "recall@4": 0.975,
+      "mrr@4": 0.902
+    }
+  }
+}

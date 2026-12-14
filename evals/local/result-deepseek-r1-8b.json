@@ -1,0 +1,10 @@
+{
+  "model": "deepseek-r1:8b",
+  "parameters": "8.2B",
+  "quantization": "Q4_K_M",
+  "cases": 62,
+  "correct": 10,
+  "accuracy": 0.161,
+  "invalid": 39,
+  "avg_seconds": 15.9
+}

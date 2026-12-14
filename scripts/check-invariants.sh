@@ -29,4 +29,6 @@ if [ -d "$FN" ]; then
   grep -rlE "@google/genai" "$FN" content evals --include='*.ts' 2>/dev/null | grep -v "^$FN/_shared/llm.ts$" && err "(e) @google/genai imported outside _shared/llm.ts"
 fi
 
+grep -rniE 'ollama|11434' supabase/functions apps/mobile/src && err "(g) local model runtime referenced by the app or an Edge Function (evals/local only)"
+
 if [ $fail -eq 0 ]; then echo "All invariants hold."; else exit 1; fi

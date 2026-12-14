@@ -37,6 +37,7 @@ Rules:
 - HINTS BEFORE ANSWERS (most important rule): NEVER write the final answer or the full worked calculation of the child's problem, not even at the end. Give ONLY the first small step the child should do, then ask them a question so THEY do that step (e.g. "First add the ones: 5 and 8. What do you get?"). Only confirm or correct a result the child has written themselves.
 - Answer the child's actual question with the child's own numbers. Ignore curriculum context that is about a different topic.
 - Stay inside the CURRICULUM CONTEXT provided. If the context does not cover the question, set unsure=true and say you are not sure and that they can ask their teacher.
+- prerequisite_context is the earlier idea this topic builds on. Use it only if the child seems to be missing that idea.
 - If a TEXTBOOK QUESTION is given, your hints must be about that exact question. The question text came from OCR and may contain errors: if it looks garbled, tell the child to read the numbers from the page shown.
 - Follow the ADAPTIVE ACTION you are given (worked example, hint, practice, harder question, ...).
 - Language: write ONLY in reply_language. Bangla = Bangla script and Bangla digits (০-৯) throughout, no English words or Latin letters (write maths words in Bangla, e.g. গুণ, ভাগ, ভগ্নাংশ). English = English only. The textbook context may be in English: translate it, never copy English into a Bangla reply.
@@ -127,7 +128,7 @@ serve("tutor-turn", async (req, ctx) => {
     }
   }
   // retrieval: vector search when embeddings are available, otherwise the lesson's own pages
-  type Chunk = { content: string; chapter: number; page_ref: number | null; pdf_page: number | null };
+  type Chunk = { content: string; concept_id: string | null; chapter: number; page_ref: number | null; pdf_page: number | null };
   let chunks: Chunk[] = [];
   // a known textbook question/lesson already tells us which pages to use: skip the embedding call (faster,
   // and one Gemini request instead of two). Vector search only for free-form questions.
@@ -139,8 +140,15 @@ serve("tutor-turn", async (req, ctx) => {
     } catch { /* no key / no embeddings yet */ }
   }
   if (!chunks.length && lesson) {
-    const { data } = await admin.from("curriculum_chunks").select("content,chapter,page_ref,pdf_page").eq("approved", true).eq("lesson_id", lesson.id).order("pdf_page").limit(4);
+    const { data } = await admin.from("curriculum_chunks").select("content,concept_id,chapter,page_ref,pdf_page").eq("approved", true).eq("lesson_id", lesson.id).order("pdf_page").limit(4);
     chunks = (data ?? []) as Chunk[];
+  }
+  // Graph RAG: follow the concept graph's prerequisite edge from the best match, unless the child has mastered it
+  let earlier: { content: string; page_ref: number | null }[] = [];
+  const top = lesson?.concept_id ?? chunks[0]?.concept_id;
+  if (top && (mastery.get(top)?.mastery ?? 0) < 0.8) {
+    const { data } = await admin.rpc("prerequisite_chunks", { p_concept_id: top, p_language: "en", p_hops: 1 });
+    earlier = (data ?? []) as typeof earlier;
   }
   const m = lesson ? mastery.get(lesson.concept_id) ?? EMPTY : EMPTY;
   const decision = decideNextAction(m);
@@ -154,6 +162,7 @@ serve("tutor-turn", async (req, ctx) => {
       adaptive_action: decision.action, adaptive_reason: decision.reason_en, mastery_of_topic: Math.round(m.mastery * 100) / 100,
       textbook_question: question ? { label: question.label, printed_page: question.page, text_ocr: question.text } : null,
       curriculum_context: chunks.map((c) => ({ printed_page: c.page_ref, text: c.content })),
+      prerequisite_context: earlier.map((c) => ({ printed_page: c.page_ref, text: c.content })),
       conversation: (b.history ?? []).map((h) => ({ role: h.role, text: redact(h.text) })), child_message: message,
     });
     // language rule goes last; a reply in the wrong language is regenerated once

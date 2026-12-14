@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tutorfren-textbook": {
+      "command": "node_modules/.bin/deno",
+      "args": ["run", "--no-prompt", "--config", "supabase/functions/deno.json", "--allow-read=.", "tools/mcp-textbook/server.ts"]
+    }
+  }
+}

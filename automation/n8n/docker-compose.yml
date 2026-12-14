@@ -1,0 +1,21 @@
+# Local-only n8n for dev automation (synthetic eval data only). Editor: http://127.0.0.1:5678
+#   docker compose -f automation/n8n/docker-compose.yml up -d
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_RESTRICT_FILE_ACCESS_TO: /data
+      GENERIC_TIMEZONE: Asia/Dhaka
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./nightly-local-eval.json:/data/workflow.json:ro
+      - ../../evals/explanations.jsonl:/data/in/explanations.jsonl:ro
+      - ../../supabase/functions/_shared/rubrics.json:/data/in/rubrics.json:ro
+      - ../../supabase/functions/_shared/judge.ts:/data/in/judge.ts:ro
+      - ./out:/data/out
+volumes:
+  n8n_data:

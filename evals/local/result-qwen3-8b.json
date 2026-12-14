@@ -1,0 +1,10 @@
+{
+  "model": "qwen3:8b",
+  "parameters": "8.2B",
+  "quantization": "Q4_K_M",
+  "cases": 62,
+  "correct": 34,
+  "accuracy": 0.548,
+  "invalid": 0,
+  "avg_seconds": 3.6
+}

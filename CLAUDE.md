@@ -18,6 +18,8 @@
 11. LLM = Google Gemini via @google/genai, ONLY through supabase/functions/_shared/llm.ts.
     GEMINI_API_KEY_DEV is for synthetic data only; real children's data goes only to
     GEMINI_API_KEY_PROD. Never put a Gemini key in apps/mobile.
+    One exception: evals/local/ (and the n8n workflow that drives it) may call open-weight models on a local
+    Ollama (127.0.0.1) with synthetic eval data only. Never from apps/mobile or supabase/functions, never real data.
 
 ## Conventions
 - Expo SDK 58: routes are in apps/mobile/src/app/. Check versioned Expo docs before using an Expo API.

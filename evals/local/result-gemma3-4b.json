@@ -1,0 +1,10 @@
+{
+  "model": "gemma3:4b",
+  "parameters": "3.9B",
+  "quantization": "Q4_K_M",
+  "cases": 62,
+  "correct": 33,
+  "accuracy": 0.532,
+  "invalid": 4,
+  "avg_seconds": 2.7
+}

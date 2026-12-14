@@ -7,7 +7,7 @@
     "setup": "npm install && npm --prefix apps/mobile install",
     "typecheck": "npm run typecheck:functions && npm run typecheck:mobile",
     "typecheck:mobile": "npm --prefix apps/mobile run typecheck",
-    "typecheck:functions": "deno check --config supabase/functions/deno.json supabase/functions/*/index.ts supabase/functions/_shared/*.ts supabase/functions/_shared/textbook/*.ts content/scripts/*.ts supabase/seed/demo.ts scripts/smoke.ts evals/run-evals.ts",
+    "typecheck:functions": "deno check --config supabase/functions/deno.json supabase/functions/*/index.ts supabase/functions/_shared/*.ts supabase/functions/_shared/textbook/*.ts content/scripts/*.ts supabase/seed/demo.ts scripts/smoke.ts evals/run-evals.ts evals/retrieval-compare.ts evals/local/run-local.ts tools/mcp-textbook/*.ts",
     "test": "npm run test:functions && npm run test:mobile",
     "test:functions": "deno test --config supabase/functions/deno.json --allow-read --allow-env supabase/functions",
     "test:mobile": "npm --prefix apps/mobile test",

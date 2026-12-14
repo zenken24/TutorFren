@@ -1,0 +1,214 @@
+{
+  "id": "tutorfrenEval001",
+  "name": "TutorFren nightly local-model eval",
+  "active": false,
+  "nodes": [
+    {
+      "id": "Run-by-hand",
+      "name": "Run by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "Nightly-02-00",
+      "name": "Nightly 02:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Read-eval-inputs",
+      "name": "Read eval inputs",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "fileSelector": "/data/in/*"
+      }
+    },
+    {
+      "id": "Build-requests",
+      "name": "Build requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const files = {};\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) files[items[i].binary.data.fileName] = (await this.helpers.getBinaryDataBuffer(i, 'data')).toString('utf8');\nconst rubrics = JSON.parse(files['rubrics.json']);\nconst policy = files['judge.ts'].split('`')[1].replace('${grade}', '5'); // the product's judge prompt\nconst format = { type: 'object', properties: { verdict: { type: 'string', enum: ['correct_simple','correct_full','partial','misconception','unsure'] }, feedback_for_child: { type: 'string' } }, required: ['verdict'] };\nreturn files['explanations.jsonl'].trim().split('\\n').map((line) => {\n  const c = JSON.parse(line);\n  return { json: { expected: c.expected, request: { model: 'gemma3:4b', stream: false, format, options: { temperature: 0, num_predict: 400 }, messages: [\n    { role: 'system', content: policy + '\\n\\nRUBRIC (JSON):\\n' + JSON.stringify(rubrics[c.concept_id]) },\n    { role: 'user', content: JSON.stringify({ learner_ref: 'synthetic', grade: 5, reply_language: c.language, child_explanation: c.text }) } ] } } };\n});"
+      }
+    },
+    {
+      "id": "One-at-a-time",
+      "name": "One at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "Ask-local-model",
+      "name": "Ask local model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "Score",
+      "name": "Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -200
+      ],
+      "parameters": {
+        "jsCode": "const cases = $('Build requests').all();\nlet correct = 0, invalid = 0;\n$input.all().forEach((r, i) => {\n  try { if (cases[i].json.expected.includes(JSON.parse(r.json.message.content).verdict)) correct++; } catch { invalid++; }\n});\nconst report = { date: new Date().toISOString(), model: 'gemma3:4b', cases: cases.length, correct, accuracy: +(correct / cases.length).toFixed(3), invalid };\nreturn [{ json: report, binary: { data: await this.helpers.prepareBinaryData(Buffer.from(JSON.stringify(report, null, 2)), 'report.json') } }];"
+      }
+    },
+    {
+      "id": "Save-report",
+      "name": "Save report",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "/data/out/report.json"
+      }
+    }
+  ],
+  "connections": {
+    "Run by hand": {
+      "main": [
+        [
+          {
+            "node": "Read eval inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nightly 02:00": {
+      "main": [
+        [
+          {
+            "node": "Read eval inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read eval inputs": {
+      "main": [
+        [
+          {
+            "node": "Build requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build requests": {
+      "main": [
+        [
+          {
+            "node": "One at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One at a time": {
+      "main": [
+        [
+          {
+            "node": "Score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask local model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask local model": {
+      "main": [
+        [
+          {
+            "node": "One at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score": {
+      "main": [
+        [
+          {
+            "node": "Save report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
