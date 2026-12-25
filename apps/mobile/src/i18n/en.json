@@ -168,6 +168,8 @@
  "p.hint": "Hint",
  "p.correct": "Correct.",
  "p.tryAgain": "Not yet. Try once more.",
+ "p.almost": "Very close. Read the hint and check once more.",
+ "p.partial": "Part of your answer is right. Read the hint.",
  "p.answerIs": "The answer is {{a}}. Try another one.",
  "p.of": "{{i}} of {{n}}",
  "p.none": "No practice questions here yet.",

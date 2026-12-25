@@ -59,6 +59,8 @@ Used for offline evaluation only, on synthetic data (`evals/local/`).
 > None is accurate enough to replace the hosted model for judging children's explanations.
 
 ## Other AI notes
+> Practice answers get a closeness band (almost, partial, wrong) and a mistake type from plain code, no model call: a misplaced zero, swapped digits, forgetting to carry, the wrong operation and more. The first hint follows the mistake, and a near miss lowers mastery less than a wrong answer.
+>
 > A language guard checks every AI output so Bangla mode stays Bangla. Phone numbers and emails are redacted from a child's text before any model call. Model safety thresholds are at their strictest, with a safe fallback reply.
 
 ## Links

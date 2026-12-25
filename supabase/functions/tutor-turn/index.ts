@@ -11,6 +11,8 @@ import { userRef } from "../_shared/log.ts";
 import { redact } from "../_shared/redact.ts";
 import { applyEvidence, loadMastery, studentInfo } from "../_shared/learner.ts";
 import { gradeAnswer } from "../_shared/grade.ts";
+import { diagnose } from "../_shared/diagnose.ts";
+import { pickHint } from "../_shared/hints.ts";
 import { badge, decideNextAction, EMPTY, type Mastery } from "../_shared/mastery.ts";
 import type { TextbookIndex } from "../_shared/textbook/types.ts";
 import { AGE, bookFor, lessonsOf } from "../_shared/textbook/books.ts";
@@ -99,12 +101,14 @@ serve("tutor-turn", async (req, ctx) => {
       const { data } = await admin.from("curriculum_chunks").select("content").eq("concept_id", item.concept_id).eq("approved", true).limit(3);
       return (data ?? []).map((c) => c.content as string);
     });
+    const dx = correct ? null : diagnose({ prompt: item.prompt, expected: item.answer, given: b.answer }); // how wrong, and why
     await admin.from("attempts").insert({ student_id: user.id, item_id: item.id, concept_id: item.concept_id, correct, hints_used: b.hints_used });
-    const m = await applyEvidence(admin, user.id, item.concept_id, { kind: "attempt", correct, hints_used: b.hints_used, difficulty: item.difficulty as 1 | 2 | 3 }, "practice");
+    const m = await applyEvidence(admin, user.id, item.concept_id, { kind: "attempt", correct, hints_used: b.hints_used, difficulty: item.difficulty as 1 | 2 | 3, band: dx?.band }, "practice");
     const hints = item.hints as string[];
     const d = decideNextAction(m);
     return json({
-      correct, next_hint: !correct && b.hints_used < hints.length ? hints[b.hints_used] : null,
+      correct, band: dx?.band ?? null, // only the closeness goes to the app, never the answer or the mistake type
+      next_hint: correct ? null : pickHint(hints, b.hints_used, dx?.tag ?? null, b.language),
       reveal_answer: !correct && b.hints_used >= hints.length ? item.answer : null, // only after every hint was used
       badge: badge(m), mastery: m.mastery, action: d.action, reason: b.language === "bn" ? d.reason_bn : d.reason_en,
     });

@@ -37,7 +37,9 @@ Prompts are versioned in git together with the function code. Consent texts carr
 ## Token Optimization Tools & Methods
 [x] Sliding-window / context trimming
  [x] Structured outputs / JSON mode
-- [ ] Everything else (no provider prompt/context caching, LLMLingua, batching, KV-cache reuse, speculative decoding)
+[x] Batching (curriculum chunks are embedded 20 per request)
+[x] Response caching (each lesson is generated once, stored in Postgres and reused)
+- [ ] Everything else (no provider prompt/context caching, LLMLingua, KV-cache reuse, speculative decoding)
 
 ## LLMs / Models Used
 [x] Gemini
@@ -52,14 +54,21 @@ Prompts are versioned in git together with the function code. Consent texts carr
 ## Retrieval & RAG
 - [x] Naive RAG (chunk + embed + retrieve)
 - [x] Vector Database (pgvector)
+- [x] Metadata filtering (class, chapter, concept)
+- [x] Contextual retrieval (model-written chunk context, embedded with the chunk)
+- [x] Variable / semantic-boundary chunking (lesson boundaries)
+- [x] Graph-expanded retrieval (prerequisite graph of concepts, in Postgres)
 
 
 **RAG architecture details**
 - **Classes:** Class 5 (hand-verified index, described below) plus Classes 3, 4 and 6 (machine-extracted with Gemini vision; a guardian picks the class when adding a child and can change it later).
 - **Source:** the official NCTB Grade 5 Mathematics 2026 textbooks (Bangla and English, 190 pages each). The PDFs have no text layer, so we OCR'd locally (macOS Vision, Tesseract Bangla) and built a structured index: 10 chapters, 70 lessons, 339 exercise blocks, 486 questions, each mapped to its printed and PDF page.
-- **Chunking:** by page and pedagogical unit. There are 182 chunks, each a page summary plus worked example, tagged with chapter, lesson, concept and page.
+- **Chunking:** by lesson boundary (variable size). Consecutive verified pages of one lesson form one chunk of up to about 900 characters, split at a page boundary. There are 488 chunks across Classes 3-6 (103 for Class 5), each tagged with chapter, lesson, concept and the first page.
+- **Contextual retrieval:** a model that sees the whole chapter writes one or two sentences situating each chunk. The context is embedded with the chunk and never shown to children.
+- **Graph RAG:** concepts form a prerequisite graph in Postgres (`prerequisite_concept_id`). The tutor adds the earlier concept's chunk as extra context while the child has not mastered the topic. It is a lightweight graph, not a graph database.
+- **Measured result:** on 40 Class 5 queries, contextual retrieval did not improve retrieval (right lesson first: 90% page chunks, 85% lesson chunks; top-4: 97.5% for all). The queries are mostly lesson titles, so the test is easy.
 - **Embeddings:** gemini-embedding-001 at 768 dimensions, normalised, stored in Postgres + pgvector.
-- **Retrieval:** a cosine-similarity function (`match_chunks`) filtered by chapter, top-4.
+- **Retrieval:** a cosine-similarity function (`match_chunks`) filtered by class and chapter, top-4.
 - **Shortcut:** when the child names a textbook question or is inside a lesson, we skip the vector search and use that lesson's own pages directly (metadata retrieval).
 - **Page images:** answers point to the exact textbook page, served from a private storage bucket via short-lived signed URLs.
 
@@ -76,6 +85,21 @@ Prompts are versioned in git together with the function code. Consent texts carr
 - **Tesseract OCR** (Bangla model) and **Poppler/pdftoppm** for OCR and page rendering; **libwebp** for page images.
 - **pgTAP** for database security tests; **Jest** and **Deno test** for unit tests; **ESLint**; **gitleaks** for secret scanning.
 
+## MCP
+We built one MCP server, `tutorfren-textbook` (`tools/mcp-textbook/`):
+- **Tools:** `list_chapters`, `get_lesson`, `find_question` (all read-only).
+- **Transport:** stdio. **Client / host:** Claude Code, registered in `.mcp.json`.
+- **Permissions:** started with read access to the repo only: no network, no environment variables, no database, no child data.
+- **Reuse:** it uses the same textbook index and reference parser as the Edge Functions. It is a development tool; the product's model still has no tools.
+
+## Local Models & Runtime
+Ollama on an Apple Silicon Mac (18 GB RAM), used for offline evaluation on synthetic data only: `qwen3:8b`, `gemma3:4b`, `glm4:9b` (Q4_0) and `deepseek-r1:8b` (all Q4_K_M unless noted). None is used by the app.
+
+## Workflow Automation
+- **GitHub Actions** runs invariants, typecheck, lint, tests, secret scanning, database tests and the smoke test on every push.
+- **pg_cron** cleans up expired pairing codes and rate-limit windows.
+- **n8n** (local, `automation/n8n/`) runs the local-model eval one case at a time and saves a report.
+
 ## Agent Frameworks & Orchestration
 No multi-agent framework in the product. We use custom deterministic orchestration in Supabase Edge Functions:
 1. A rule-based textbook parser runs first.
@@ -88,10 +112,11 @@ For building, we used Claude Code with a background sub-agent (Claude Fable) for
 Not applicable. No fine-tuning. Adaptation to Bangla and the NCTB curriculum comes from retrieval grounding, prompts and a per-learner mastery model.
 
 ## Evaluation & Quality Measurement
-- **Eval sets:** 12 safety / prompt-injection prompts, 62 explanation-judgement cases (Bangla + English), 40 retrieval queries, with a runner.
+- **Eval sets:** 12 safety / prompt-injection prompts, 62 explanation-judgement cases (Bangla + English), 40 retrieval queries, with runners (`evals/run-evals.ts`, `evals/retrieval-compare.ts`).
+- **Local open-weight models:** four models on a local Ollama judge the 62 synthetic cases with the product's judge prompt: `qwen3:8b` 34 correct, `gemma3:4b` 33, `glm4:9b` 23, `deepseek-r1:8b` 10 (`evals/local/`).
 - **Automated tests:**
-  - 63 function unit tests, including 40+ textbook-reference phrasings in English, Bangla and Banglish, and a check that every one of the 486 questions maps to a valid page;
-  - 27 pgTAP database security tests;
+  - 105 function unit tests, including 40+ textbook-reference phrasings in English, Bangla and Banglish, a check that every one of the 486 questions maps to a valid page, and the mistake-diagnosis cases;
+  - 29 pgTAP database security tests;
   - 36 end-to-end checks against the running backend;
   - 13 app tests.
 - **Live output checks:** responses scanned for wrong-language characters (zero English letters or digits in Bangla mode) and for leaked final answers.
@@ -243,8 +268,9 @@ Lesson visuals are drawn the same way: dot counters, fraction bars, vertical sum
 
 **Non-AI analytics**
 - **Guardian dashboard SQL** (`guardian_summary()`): counts concepts by status (mastered ≥ 0.8, in progress, not started), rolls them up per chapter, counts learning events per day for 84 days, and counts days active this week.
+- **Mistake diagnosis:** after a wrong practice answer, plain code classifies it (almost / partial / wrong) and the kind of mistake (misplaced zero, swapped digits, forgot to carry, wrong operation, remainder mistakes, flipped fraction and more). The first hint follows the mistake.
 - **Transparent mastery engine:**
-  - updates mastery from evidence (correct / with hints / wrong, difficulty);
+  - updates mastery from evidence (correct / with hints / near miss / partial / wrong, difficulty);
   - decides the next action (reteach prerequisite, worked example, hint, practise, harder problem, mastery check), each with a readable reason.
 - **Exam planner:** weights the workbook towards weak concepts and schedules day-by-day revision before the exam date.
 

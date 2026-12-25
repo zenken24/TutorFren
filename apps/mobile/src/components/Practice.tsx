@@ -35,10 +35,10 @@ export function Practice({ conceptId, count, onDone, empty, difficulty }: { conc
     if (!next?.item || !answer.trim()) return;
     setBusy(true);
     try {
-      const r = await callFn<{ correct: boolean; next_hint: string | null; reveal_answer: string | null }>(client, "tutor-turn", { mode: "answer", language: currentLang(), item_id: next.item.id, answer, hints_used: hints.length });
+      const r = await callFn<{ correct: boolean; band: "almost" | "partial" | "wrong" | null; next_hint: string | null; reveal_answer: string | null }>(client, "tutor-turn", { mode: "answer", language: currentLang(), item_id: next.item.id, answer, hints_used: hints.length });
       qc.invalidateQueries({ queryKey: ["mastery"] });
       if (r.correct) setFb({ tone: "lime", text: t("p.correct"), advance: true });
-      else if (r.next_hint) { setHints((h) => [...h, r.next_hint!]); setFb({ tone: "amber", text: t("p.tryAgain") }); }
+      else if (r.next_hint) { setHints((h) => [...h, r.next_hint!]); setFb({ tone: "amber", text: t(r.band === "almost" ? "p.almost" : r.band === "partial" ? "p.partial" : "p.tryAgain") }); }
       else if (r.reveal_answer) setFb({ tone: "amber", text: t("p.answerIs", { a: r.reveal_answer }), advance: true });
       else setFb({ tone: "amber", text: t("p.tryAgain") });
     } catch (e) { setErr(t(errorKey(e))); }

@@ -2,7 +2,7 @@
 export interface Mastery { mastery: number; evidence_count: number; confidence: number; recent_errors: string[]; last_strategy: string | null }
 export type Verdict = "correct_simple" | "correct_full" | "partial" | "misconception" | "unsure";
 export type Evidence =
-  | { kind: "attempt"; correct: boolean; hints_used: number; difficulty: 1 | 2 | 3 }
+  | { kind: "attempt"; correct: boolean; hints_used: number; difficulty: 1 | 2 | 3; band?: "almost" | "partial" | "wrong" }
   | { kind: "explanation"; verdict: Verdict; misconception_id?: string | null };
 export type Action = "reteach_prerequisite" | "worked_example" | "hint" | "practice_same" | "increase_difficulty" | "mastery_check";
 export interface Decision { action: Action; difficulty: 1 | 2 | 3; reason_en: string; reason_bn: string }
@@ -15,7 +15,11 @@ export function updateMastery(m: Mastery, e: Evidence): Mastery {
   let errors = m.recent_errors;
   if (e.kind === "attempt") {
     if (e.correct) delta = e.hints_used === 0 ? 0.12 + 0.03 * e.difficulty : Math.max(0.03, 0.08 - 0.02 * e.hints_used);
-    else { delta = -0.1; errors = [...errors, "wrong_answer"]; }
+    else {
+      // a near miss costs little and is not counted as an error; a wrong answer costs the most
+      delta = e.band === "almost" ? -0.02 : e.band === "partial" ? -0.05 : -0.1;
+      if (e.band !== "almost") errors = [...errors, "wrong_answer"];
+    }
   } else {
     delta = { correct_full: 0.2, correct_simple: 0.18, partial: 0.06, unsure: 0, misconception: -0.12 }[e.verdict];
     if (e.verdict === "misconception") errors = [...errors, e.misconception_id ? `misconception:${e.misconception_id}` : "misconception"];

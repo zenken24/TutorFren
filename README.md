@@ -57,6 +57,8 @@ TutorFren finds what a child doesn't yet understand, teaches it step by step at 
 
 Lesson content is generated **once per lesson and language** from that lesson's textbook pages, saved, and reused instantly after that. Generating it also creates the lesson's practice problems. Answers are checked on the server, with hints before the answer is revealed.
 
+**How wrong is a wrong answer?** After a wrong answer, `_shared/diagnose.ts` works out the kind of mistake in plain code (no model call) and puts it in one of three bands: *almost*, *partial* or *wrong*. It recognises a misplaced zero or decimal point, swapped digits, one digit off, a wrong sign, the wrong operation, dividing the wrong way round, forgetting to carry or borrow, skipping place value, remainder mistakes and flipped or unsimplified fractions, in English and Bangla digits. The first hint is chosen by the mistake (`_shared/hints.ts`); later hints are the item's own, so the hint budget is unchanged. A near miss lowers mastery less than a wrong answer. The app only receives the band, never the mistake type or the answer. Items it cannot read (word answers, mixed numbers) keep their normal hints.
+
 ### Guardian mode (locked)
 - **Unlock:** fingerprint / screen lock or a 6-digit guardian PIN. Five failed tries signs the guardian out.
 - **Auto-lock:** after 2 minutes idle, when the app goes to the background, or when a child is picked. Guardian screens can't be screenshotted.
@@ -175,15 +177,35 @@ The security rules for contributors are in `CLAUDE.md`. The full design is in `d
 |---|---|
 | Tutor (Ask tab) | Grounded in the child's textbook pages. **Never gives the final answer**: gives the first step and asks the child to do it. At most 3 plain sentences. Says it isn't sure and suggests asking the teacher when the book doesn't cover the question |
 | Lessons | Step-by-step explanation with pictures and 2 worked examples, from that lesson's pages. Generated once per language and cached |
-| Practice | Problems at the right difficulty (easy for "Try", harder for the mastery check). Hints before answers. Mastery updated after every answer |
+| Practice | Problems at the right difficulty (easy for "Try", harder for the mastery check). Wrong answers are diagnosed in code: the band (almost / partial / wrong) sets the feedback and the mastery change, and the mistake picks the first hint. Hints before answers |
 | Voice | Speech → text in about 2 seconds. The child sees and can edit the text before sending |
 | Textbook lookup | Deterministic parser first; AI only as a fallback for unusual phrasing |
+
+**Retrieval (RAG):**
+- **Chunking:** by lesson boundary. Consecutive verified pages of one lesson form one chunk (up to about 900 characters, split at a page boundary), so chunk size varies. 488 chunks across Classes 3-6 (`content/scripts/chunks.mjs`).
+- **Contextual retrieval:** a model that sees the whole chapter writes one or two sentences situating each chunk (`content/scripts/contextualize.ts`, saved in `content/textbook/contexts.json`). The context is embedded with the chunk and is never shown to the child.
+- **Embeddings:** `gemini-embedding-001`, 768 dimensions, in Postgres with pgvector. `match_chunks` filters by class, chapter and concept.
+- **Graph RAG:** the concepts form a prerequisite graph (`concepts.prerequisite_concept_id`). `prerequisite_chunks()` walks it, and the tutor adds the earlier idea as extra context while the child has not mastered the topic. It is a small graph in Postgres, not a graph database.
+- **Measured:** `npx deno ... evals/retrieval-compare.ts` compares page chunks, lesson chunks and contextual chunks on 40 Class 5 queries (`evals/retrieval-results.json`). Contextual retrieval did **not** improve on these queries: the right lesson was first for 90% with page chunks and 85% with lesson chunks, and top-4 recall was 97.5% for all three. The queries are mostly lesson titles, so the test is easy. The chunks are kept because they are larger and carry chapter context, not because they scored higher.
 
 **Language guard (`supabase/functions/_shared/language.ts`):** the required language is the model's final instruction, and every lesson and reply is checked before it's shown or saved:
 - English output must contain no Bangla script.
 - Bangla output must contain no English letters or digits.
 
 Wrong output is regenerated once, and never saved.
+
+### Development tools (not part of the app)
+
+These never run in the app or in an Edge Function, and the product's model still has no tools.
+
+| Tool | What it is | How to use it |
+|---|---|---|
+| **Textbook MCP server** (`tools/mcp-textbook/`) | A stdio MCP server with 3 read-only tools: `list_chapters`, `get_lesson`, `find_question`. It reads the textbook JSON only: no network, no database, no environment variables, no child data. Registered for Claude Code in `.mcp.json` | `deno run --config supabase/functions/deno.json --allow-run --allow-read --allow-env tools/mcp-textbook/smoke.ts` calls every tool as a real MCP client |
+| **Local models** (`evals/local/`) | Four open-weight models on a local Ollama judge the 62 synthetic teach-it-back cases with the product's own judge prompt (`_shared/judge.ts`) | `ollama pull qwen3:8b gemma3:4b glm4:9b deepseek-r1:8b`, then `deno run --config supabase/functions/deno.json --allow-net=127.0.0.1:11434 --allow-read=. --allow-write=evals/local evals/local/run-local.ts` |
+| **n8n workflow** (`automation/n8n/`) | Runs the same local-model eval one case at a time and saves `out/report.json`. Manual trigger, or a nightly 02:00 trigger once the workflow is activated | `docker compose -f automation/n8n/docker-compose.yml up -d`, open http://127.0.0.1:5678 (bound to this machine only) |
+| **CI** (`.github/workflows/ci.yml`) | Invariants, typecheck, lint, tests, secret scan, database tests and the smoke test on every push | automatic |
+
+Results on 62 synthetic cases (Apple Silicon Mac, 18 GB RAM): `qwen3:8b` 34 correct, `gemma3:4b` 33, `glm4:9b` 23, `deepseek-r1:8b` 10 (39 invalid replies, possibly my 400-token limit). None is accurate enough to replace the hosted model. `CLAUDE.md` rule 11 allows local models for synthetic evals only, and `check-invariants.sh` fails the build if the app or an Edge Function mentions Ollama.
 
 **Keys:** the free Gemini tier is for synthetic data only. For real children, use a key from a billing-enabled project: set `APP_ENV=prod` and `GEMINI_API_KEY_PROD`.
 
@@ -249,6 +271,16 @@ The textbook page images are generated from the NCTB PDFs (kept out of git) with
 
 Templates: `supabase/functions/.env.example`, `apps/mobile/.env.example`.
 
+### 5.7 Updating an existing local database
+
+After pulling new work, apply new migrations and reload the curriculum **without** wiping your local data:
+```bash
+npx supabase migration up --local                                   # new migrations only
+docker exec -i $(docker ps --format '{{.Names}}' | grep supabase_db) psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/seed.sql
+npm run content:ingest                                              # embeds chunks that have no embedding yet
+```
+`supabase db reset` also works, but it deletes your local demo family (run `npm run seed:demo` afterwards). `content:ingest` waits between batches to respect the free Gemini tier (about 100 texts a minute, about 1,000 a day) and can be re-run: it only embeds chunks that are still missing.
+
 ---
 
 ## 6. Run
@@ -307,8 +339,8 @@ Use `-c` (clear cache) after changing any `.env` file or the colour/theme config
 
 | Check | Command | Result |
 |---|---|---|
-| Function unit tests: textbook resolver (40+ phrasings, every question maps to a valid page), redaction, mastery rules, exam planner, language guard | `npm run test:functions` | **63 / 63 pass** |
-| Database access tests (pgTAP): child isolation, guardian limits, consent, hidden answers, sign-up roles | `npx supabase test db` | **27 / 27 pass** |
+| Function unit tests: textbook resolver (40+ phrasings, every question maps to a valid page), redaction, mastery rules, mistake diagnosis and hints, exam planner, language guard | `npm run test:functions` | **105 / 105 pass** |
+| Database access tests (pgTAP): child isolation, guardian limits, consent, hidden answers, sign-up roles | `npx supabase test db` | **29 / 29 pass** |
 | End-to-end against the running backend: roles, consent, pairing, shared phones, lookup, tutor, planner, summary, export, delete | `npm run smoke` | **36 / 36 pass** |
 | App tests: client separation, translation completeness, crash-report scrubbing, voice-file deletion | `npm run test:mobile` | **13 / 13 pass** |
 | Typecheck (functions + app) | `npm run typecheck` | clean |
@@ -338,18 +370,22 @@ TutorFren/
 │       ├── lib/                      session (one login per person), supabase client, guardian helpers, textbook, voice, lock
 │       └── i18n/                     bn.json, en.json
 ├── supabase/
-│   ├── migrations/                   7 migrations: schema + RLS, functions, storage + retention, sessions,
-│   │                                 guardian dashboard, devices per child, lesson content
+│   ├── migrations/                   10 migrations: schema + RLS, functions, storage + retention, sessions,
+│   │                                 guardian dashboard, devices per child, lesson content, classes 3-6,
+│   │                                 contextual retrieval + Graph RAG
 │   ├── functions/                    15 Edge Functions + _shared/ (llm, language, http, mastery, planner, redact,
-│   │                                 learner, textbook resolver + index)
+│   │                                 learner, grade, diagnose, hints, judge, textbook resolver + index)
 │   ├── tests/rls_test.sql            pgTAP access tests
 │   ├── seed.sql · seed/demo.ts       curriculum seed · synthetic demo family
 │   └── config.toml
 ├── content/
 │   ├── textbook/                     index.json (chapters, lessons, exercises, questions → pages), page summaries
-│   ├── scripts/                      render pages, upload pages, ingest, OCR, index builder
+│   ├── scripts/                      render pages, upload pages, chunking, contextualize, ingest, OCR, index builder
 │   └── rubrics/                      concept rubrics (Bangla + English)
-├── evals/                            safety, explanation and retrieval sets + runner
+├── evals/                            safety, explanation and retrieval sets + runner, retrieval-compare, local/ (Ollama)
+├── tools/mcp-textbook/               read-only textbook MCP server (development tool)
+├── automation/n8n/                   local n8n workflow for the nightly local-model eval
+├── .mcp.json                         registers the textbook MCP server for Claude Code
 ├── scripts/                          check-invariants.sh, smoke.ts, dev-env.sh, sync-textbook-index.mjs
 ├── docs/                             build workflow, tech stack, decisions, privacy and consent texts
 └── CLAUDE.md                         security rules for all code changes
