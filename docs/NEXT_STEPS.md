@@ -1,6 +1,6 @@
 # TutorFren: What to Do Next (step-by-step)
 
-> Status as of 26 Dec 2026: the latest app changes are committed; 105 function tests, 29 database tests and 17 app tests pass. The hosted project is behind (see "Do now"). The parts below were written on 17 Nov, so some steps are already done.
+> Status as of 26 Dec 2026: the latest app changes are committed; 108 function tests, 29 database tests and 20 app tests pass. The hosted project is behind (see "Do now"). The parts below were written on 17 Nov, so some steps are already done.
 
 ## Do now
 1. Commit and push the documentation updates.
@@ -170,9 +170,9 @@ npm run test:functions && npm run check:invariants && npm run typecheck \
 Commit after each item that passes.
 
 ### E1. Practice questions for all chapters (most important for the demo)
-Right now only chapters 1 and 5 have practice items.
+**Done locally** (`npm run content:lessons` wrote every lesson and its practice questions; every concept has items). The hosted project still needs the same run.
 ```text
-Read CLAUDE.md and README.md. Practice items exist only for chapters 1 and 5.
+Read CLAUDE.md and README.md.
 Generate practice items for chapters 2–4 and 6–10 using content/scripts/build-seed.mjs and
 content/textbook/index.json: base them on the book's own exercises for each lesson, tag concept,
 difficulty (1–3), language (bn+en), and source page. Do not invent textbook facts. Use only

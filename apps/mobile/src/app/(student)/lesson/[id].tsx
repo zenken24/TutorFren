@@ -15,6 +15,7 @@ import { currentLang, num } from "../../../i18n";
 import { Btn, Card, Chip, Loading, Notice, Row, Screen, T } from "../../../components/ui";
 import { OpenInBook, PageCard } from "../../../components/PageCard";
 import { Practice } from "../../../components/Practice";
+import { TeachBack } from "../../../components/TeachBack";
 import { LearnSteps, type LessonContent } from "../../../components/LearnSteps";
 
 const STEPS = ["learn", "try", "practice", "check"] as const;
@@ -65,11 +66,14 @@ function LessonFlow({ id }: { id: string }) {
       </View>
 
       {complete ? (
+        <>
         <Card className="border-good">
           <T variant="h">{t("lesson.finished")}</T>
           <T variant="small">{t("lesson.finishedSub")}</T>
           <Btn title={t("tab.chapters")} onPress={() => router.navigate({ pathname: "/(student)/chapter/[n]", params: { n: String(lesson.chapter) } })} />
         </Card>
+        <TeachBack conceptId={lesson.concept_id} />
+        </>
       ) : step === "learn" ? (
         <>
           {content.isLoading ? <Card><Loading /><T variant="small" className="text-center">{t("lesson.preparing")}</T></Card>

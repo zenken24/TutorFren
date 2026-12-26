@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { callFn, reachable } from "../lib/supabase";
 import { useStudent } from "../lib/session";
+import { useBook } from "../lib/textbook";
 import { currentLang, type Lang, num } from "../i18n";
 import { Btn, Card, Chip, Loading, Row, T } from "./ui";
 
@@ -20,8 +21,8 @@ export function usePage(printedPage: number | null) {
   return useQuery({
     queryKey: ["page", child.id, printedPage], enabled: printedPage !== null, staleTime: 8 * 60_000, gcTime: 9 * 60_000,
     queryFn: async () => {
-      const r = await callFn<{ pages: Record<string, Urls> }>(client, "textbook-lookup", { text: `page ${printedPage}`, language: currentLang() });
-      const u = r.pages[String(printedPage! + 7)] ?? {};
+      const r = await callFn<{ pages: Record<string, Urls>; printed_offset: number }>(client, "textbook-lookup", { text: `page ${printedPage}`, language: currentLang() });
+      const u = r.pages[String(printedPage! - r.printed_offset)] ?? {}; // pdf page = printed - offset (differs per class: Class 3 -6, 4 and 5 -7, 6 -5)
       return { bn: reachable(u.bn), en: reachable(u.en) };
     },
   });
@@ -47,13 +48,15 @@ type ViewerProps = { visible: boolean; onClose: () => void; startPage: number; m
 export function PageViewer(p: ViewerProps) {
   return p.visible ? <Viewer key={p.startPage} {...p} /> : null; // fresh state every time it opens
 }
-function Viewer({ visible, onClose, startPage, minPage = 1, maxPage = 182 }: ViewerProps) {
+function Viewer({ visible, onClose, startPage, minPage = 1, maxPage }: ViewerProps) {
   const { t } = useTranslation();
+  const bookLast = useBook().lastPage;
+  const last = maxPage ?? bookLast;
   const [page, setPage] = useState(startPage);
   const [lang, setLang] = useState<Lang>(currentLang());
   const q = usePage(visible ? page : null);
   const uri = q.data?.[lang] ?? q.data?.[lang === "bn" ? "en" : "bn"];
-  const go = (d: number) => setPage((p) => Math.max(minPage, Math.min(maxPage, p + d)));
+  const go = (d: number) => setPage((p) => Math.max(minPage, Math.min(last, p + d)));
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#0E2A33" }}>
@@ -65,7 +68,7 @@ function Viewer({ visible, onClose, startPage, minPage = 1, maxPage = 182 }: Vie
         <View className="flex-1">{q.isLoading ? <Loading /> : uri ? <Zoomable key={uri} uri={uri} onSwipe={go} /> : <T className="text-white text-center p-8">{t("page.missing")}</T>}</View>
         <View className="flex-row justify-between p-3 pb-8">
           <Btn kind="soft" title={`‹ ${num(Math.max(minPage, page - 1))}`} onPress={() => go(-1)} disabled={page <= minPage} />
-          <Btn kind="soft" title={`${num(Math.min(maxPage, page + 1))} ›`} onPress={() => go(1)} disabled={page >= maxPage} />
+          <Btn kind="soft" title={`${num(Math.min(last, page + 1))} ›`} onPress={() => go(1)} disabled={page >= last} />
         </View>
       </GestureHandlerRootView>
     </Modal>
@@ -89,7 +92,7 @@ export function PageCard({ printedPage, title, subtitle, pages }: { printedPage:
         {q.isLoading ? <Loading /> : uri ? <Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" contentPosition="top" /> : <T variant="small" className="p-6 text-center">{t("page.missing")}</T>}
       </Pressable>
       <Row className="justify-between"><Chip title={t("page.printed", { n: num(printedPage) })} /><T variant="small">{t("page.zoom")}</T></Row>
-      <PageViewer visible={open} onClose={() => setOpen(false)} startPage={printedPage} minPage={Math.min(...range, printedPage)} maxPage={range.length > 1 ? Math.max(...range) : 182} />
+      <PageViewer visible={open} onClose={() => setOpen(false)} startPage={printedPage} minPage={Math.min(...range, printedPage)} maxPage={range.length > 1 ? Math.max(...range) : undefined} />
     </Card>
   );
 }
@@ -97,5 +100,5 @@ export function OpenInBook({ printedPage, last }: { printedPage: number; last?: 
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (<><Btn kind="soft" title={`${t("ch.openBook")} · ${t("page.printed", { n: num(printedPage) })}`} onPress={() => setOpen(true)} />
-    <PageViewer visible={open} onClose={() => setOpen(false)} startPage={printedPage} maxPage={last && last > printedPage ? 182 : 182} /></>);
+    <PageViewer visible={open} onClose={() => setOpen(false)} startPage={printedPage}  /></>);
 }

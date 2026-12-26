@@ -471,9 +471,9 @@ An end-to-end script (36 checks) passed earlier and was not re-run. The search t
 
 Say these calmly if asked.
 
-- **Teach-it-back** has a server function and marking guides but **no screen in the app**.
-- **Gemini voice transcription** is built but not connected; voice uses the keyboard.
-- **Page pictures for Classes 3 and 6 may be missing or wrong:** the app assumes Class 5 page numbering (`PageCard.tsx`). **Demo with Class 5.**
+- **Teach-it-back** is on the lesson-complete screen (optional). The marking guides are drafts.
+- **Gemini voice transcription** is built but not used on purpose; voice uses the phone keyboard's microphone.
+- **Page pictures** use each class's own page numbering. Class 6 Bangla pages are not aligned with the English book and are unverified.
 - **Heatmap:** it shows 12 weeks, but activity older than 60 days is deleted.
 - **Lesson completion** is not saved after leaving the lesson (question results and mastery are saved).
 - **Hosted server is behind** the latest code.

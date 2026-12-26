@@ -12,7 +12,7 @@ export interface TBQuestion { number: number; printed_page: number; pdf_page: nu
 export interface TBBlock { id: string; kind: "let_us_do" | "exercise" | "task" | "let_us_try"; number: number | null; chapter: number; lesson_id: string | null; label_en: string; label_bn: string; printed_pages: number[]; pdf_pages: number[]; questions: TBQuestion[] }
 export interface TBLesson { id: string; number: number; title_en: string; title_bn: string; concept_id: string; printed_pages: [number, number]; pdf_pages: [number, number]; block_ids: string[] }
 export interface TBChapter { number: number; title_en: string; title_bn: string; printed_pages: [number, number]; lessons: TBLesson[]; let_us_do_block_ids: string[]; let_us_try_block_ids: string[] }
-interface RawIndex { book: { source_label_en: string; source_label_bn: string }; chapters: TBChapter[]; blocks: TBBlock[] }
+interface RawIndex { book: { source_label_en: string; source_label_bn: string; page_map?: { ranges: { printed_to: number }[] } }; chapters: TBChapter[]; blocks: TBBlock[] }
 
 export const SUPPORTED_GRADES = [3, 4, 5, 6] as const;
 export const DEFAULT_GRADE = 5;
@@ -23,6 +23,7 @@ function makeBook(index: RawIndex) {
   const allLessons = chapters.flatMap((c) => c.lessons.map((l) => ({ ...l, chapter: c.number })));
   return {
     chapters, blocks, allLessons,
+    lastPage: index.book.page_map?.ranges?.[0]?.printed_to ?? 175, // last printed page of this class's book
     firstLessonId: allLessons[0]?.id ?? "",
     blockById: (id: string) => blocks.find((b) => b.id === id),
     lessonById: (id: string) => allLessons.find((l) => l.id === id),

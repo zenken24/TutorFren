@@ -59,8 +59,8 @@ The guardian picks the class when adding a child. Only the primary guardian can 
 
 | Class | Textbook index | Practice questions |
 |---|---|---|
-| 5 | Built and partly hand-checked | Seeded for chapters 1 and 5, plus generated per lesson |
-| 3, 4, 6 | Machine-extracted, **not verified** | Generated per lesson |
+| 5 | Built and partly hand-checked | Seeded for chapters 1 and 5, and written for every lesson by `npm run content:lessons` |
+| 3, 4, 6 | Machine-extracted, **not verified** | Written for every lesson by `npm run content:lessons` |
 
 ### Student mode: 5 tabs
 | Tab | What it does |
@@ -405,10 +405,14 @@ Function, database, app, typecheck, lint and invariant results are from 26 Decem
 
 ## 9. Project status
 
-- **Hosted Supabase is behind this code** (checked 26 Dec 2026): migrations `…009_multi_grade` and `…010_contextual_graph_rag` are not applied, `student-update-grade` is not deployed, and the deployed functions date from 20 November.
-- **Built but not connected to a screen:** teach-it-back (`explanation-check`) and Gemini transcription (`transcribe`).
-- **Known app issue:** page pictures assume Class 5 numbering (`PageCard.tsx`), so Classes 3 and 6 may show missing or wrong pages.
-- **Content needs review:** 8 draft concept rubrics, unverified OCR question text, Bangla UI wording.
+**Done and checked (local):** all 228 lessons of Classes 3 to 6 are written in both languages with a picture in every step (456 of 456); every concept has practice questions; all 488 textbook chunks are embedded; page pictures use each class's own page numbering; teach-it-back is on the lesson-complete screen; Google sign-in shows itself when the backend has it on.
+
+**Still open:**
+- **Hosted Supabase is behind this code** (checked 26 Dec 2026): migrations `…009_multi_grade` and `…010_contextual_graph_rag` are not applied, `student-update-grade` is not deployed, the deployed functions date from 20 November, and the hosted database has none of the pre-written lessons or the re-embedded chunks. Until this is deployed, the Android build shows old behaviour and each first lesson open waits for the model. Deploying changes the live backend, so it needs the owner's go-ahead.
+- **Google sign-in on hosted:** the Google provider is off on the hosted project (`/auth/v1/settings` says `"google": false`); see 5.5.
+- **Gemini transcription (`transcribe`)** is built but not used by a screen on purpose: voice goes through the phone keyboard's microphone, so no audio reaches TutorFren.
+- **Lesson completion** is not saved after leaving the lesson (question results and mastery are).
+- **Content needs review:** 8 draft concept rubrics, unverified OCR question text, machine-extracted Classes 3, 4 and 6, Bangla UI wording, Class 6 Bangla page numbering (the Bangla book is not page-aligned with the English one).
 - **Before real children use it:** see Part I of `docs/NEXT_STEPS.md`.
 
 ---
