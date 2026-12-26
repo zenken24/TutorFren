@@ -302,13 +302,21 @@ The textbook page images are generated from the NCTB PDFs (kept out of git) with
    export SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=...
    npx supabase stop && npx supabase start
    ```
-4. In `apps/mobile/.env`, set `EXPO_PUBLIC_GOOGLE_AUTH=1`.
+4. Restart Expo with `-c`. There is no switch in the app: the **Continue with Google** button appears by itself when the Supabase project the app talks to has Google turned on (it asks `/auth/v1/settings`).
+
+**Hosted project:** Dashboard → Authentication → Providers → Google → turn on and paste the client ID and secret. Add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorised redirect URI in Google Cloud, and `tutorfren://**` under Authentication → URL Configuration → Redirect URLs.
+
+**If the button is missing or login fails:**
+- *Button missing:* the project has Google off. Check `curl <SUPABASE_URL>/auth/v1/settings -H "apikey: <anon key>"` shows `"google": true`.
+- *Phone on a local backend:* Google only accepts `127.0.0.1` for a local redirect, and a phone's `127.0.0.1` is the phone itself. Use USB with `adb reverse tcp:54321 tcp:54321` (then the app uses `http://127.0.0.1:54321`), or test against the hosted project.
+- *"redirect_uri_mismatch":* the Google Cloud redirect URI differs from the one above.
+- *Browser opens but never returns to the app:* `tutorfren://**` (or `exp://**` in Expo Go) is missing from the Supabase Redirect URLs.
 
 ### 5.6 Environment files
 | File | Contains | Notes |
 |---|---|---|
 | `supabase/functions/.env` | `APP_ENV`, Gemini keys and models, Supabase URL/keys for scripts | Server only, gitignored. `SUPABASE_*` lines are used by scripts; the functions server supplies its own (the "skipping" messages are expected) |
-| `apps/mobile/.env` | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_GOOGLE_AUTH` | Public values only, gitignored |
+| `apps/mobile/.env` | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Public values only, gitignored |
 
 Templates: `supabase/functions/.env.example`, `apps/mobile/.env.example`.
 

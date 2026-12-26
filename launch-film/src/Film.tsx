@@ -15,10 +15,10 @@ export const FPS = 30, TOTAL = 1800;
 const beat = (n: number) => Math.round((0.04 + (n * 60) / 122) * FPS);
 const span = (a: number, b: number) => ({from: a === 0 ? 0 : beat(a), duration: (b >= 122 ? TOTAL : beat(b)) - (a === 0 ? 0 : beat(a))});
 export const SHOTS = {
-  open: span(0, 16), card1: span(16, 20), family: span(20, 32), card2: span(32, 35),
-  today: span(35, 42), learn: span(42, 55), practise: span(55, 66), ask: span(66, 79),
-  more: span(79, 88), bangla: span(88, 95), card3: span(95, 98), guardian: span(98, 108),
-  safety: span(108, 113), outro: span(113, 122),
+  open: span(0, 13), card1: span(13, 17), family: span(17, 28), card2: span(28, 31),
+  today: span(31, 38), learn: span(38, 50), practise: span(50, 58), answers: span(58, 71), ask: span(71, 82),
+  more: span(82, 90), bangla: span(90, 96), card3: span(96, 99), guardian: span(99, 109),
+  safety: span(109, 113), outro: span(113, 122),
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -131,8 +131,8 @@ const Stage: React.FC<{duration: number; children: React.ReactNode}> = ({duratio
 const Open: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const line = tween(f, 0, 18, MOVE);
-  const move = tween(f, 96, 124, MOVE);
-  const phone = tween(f, 104, 132, POP);
+  const move = tween(f, 80, 108, MOVE);
+  const phone = tween(f, 88, 116, POP);
   return (
     <Paper duration={d}>
       <svg width="1920" height="1080" style={{position: 'absolute', opacity: 1 - tween(f, 26, 40)}}>
@@ -148,10 +148,10 @@ const Open: React.FC<{d: number}> = ({d}) => {
         </div>
         <div style={{height: 6, width: 320, background: AMBER, borderRadius: 3, transform: `scaleX(${tween(f, 42, 56, MOVE)})`, marginTop: 6}} />
         <Kicker at={46} style={{marginTop: 42, fontSize: 30}}>A maths tutor for Classes 3–6 in Bangladesh</Kicker>
-        <Headline text="Built on the child’s *own* textbook." at={120} size={76} style={{marginTop: 44, justifyContent: 'center', maxWidth: 900}} />
-        <Kicker at={150} style={{marginTop: 30}}>NCTB Mathematics · বাংলা + English</Kicker>
+        <Headline text="Built on the child’s *own* textbook." at={102} size={76} style={{marginTop: 44, justifyContent: 'center', maxWidth: 900}} />
+        <Kicker at={130} style={{marginTop: 30}}>NCTB Mathematics · বাংলা + English</Kicker>
       </div>
-      {f >= 104 ? <Phone w={420} screens={[{src: '14_today', at: 0}]} style={{left: 1330, top: 76 + (1 - phone) * 1100, transform: `perspective(1800px) rotateY(${-12 + 6 * tween(f, 132, d)}deg) rotate(${(1 - phone) * 8}deg)`}} /> : null}
+      {f >= 88 ? <Phone w={420} screens={[{src: '14_today', at: 0}]} style={{left: 1330, top: 76 + (1 - phone) * 1100, transform: `perspective(1800px) rotateY(${-12 + 6 * tween(f, 116, d)}deg) rotate(${(1 - phone) * 8}deg)`}} /> : null}
     </Paper>
   );
 };
@@ -205,7 +205,7 @@ const Learn: React.FC<{d: number}> = ({d}) => (
     <Side step="Run-through 02 · Learn" title="Small steps, with a *picture* in every one." points={[[18, 'Objects, number lines, fractions, sums'], [54, 'Listen reads any step aloud'], [90, 'Try the worked example first'], [126, 'The real textbook page, right there']]} />
     <Stage duration={d}>
       <Phone w={430} style={{left: 1230, top: 60}}
-        screens={[{src: '15_learn1', at: 0}, {src: '16_learn2', at: 50}, {src: '17_learn3', at: 76}, {src: '20_example_steps_tall', at: 104, scroll: [118, 185, 640]}]}
+        screens={[{src: '15_learn1', at: 0}, {src: '16_learn2', at: 50}, {src: '17_learn3', at: 76}, {src: '20_example_steps_tall', at: 104, scroll: [118, 170, 640]}]}
         taps={[{at: 46, x: 295, y: 790}, {at: 72, x: 295, y: 570}, {at: 100, x: 295, y: 570}]} />
       <Loupe src="15_learn1" x={33} y={461} w={324} h={154} scale={1.75} left={770} top={720} at={16} until={100} rot={-2} />
       <Loupe src="20_example_steps_tall" x={33} y={440} w={324} h={360} scale={1.2} left={850} top={590} at={122} rot={-2} />
@@ -215,19 +215,35 @@ const Learn: React.FC<{d: number}> = ({d}) => (
 
 const Practise: React.FC<{d: number}> = ({d}) => (
   <Paper duration={d}>
-    <Side step="Run-through 03 · Try, practise, show" title="It knows *how* wrong a wrong answer is." points={[[18, 'Misplaced point? “Very close.”'], [50, 'A hint before any answer'], [112, '3 practice questions'], [132, 'Then one harder mastery check']]} />
+    <Side step="Run-through 03 · Try, practise, show" title="It knows *how* wrong a wrong answer is." points={[[18, 'Misplaced point? “Very close.”'], [46, 'The hint fits the mistake'], [82, '3 practice + 1 mastery check']]} />
     <Stage duration={d}>
       <Phone w={430} style={{left: 1230, top: 60}}
-        screens={[{src: '21_try', at: 0}, {src: '22_try_typed', at: 18}, {src: '23_try_almost', at: 40}, {src: '24_try_right', at: 84}, {src: '25_practice', at: 108}, {src: '26_practice_hint', at: 124}, {src: '27_check', at: 142}]}
-        taps={[{at: 34, x: 195, y: 613}, {at: 80, x: 195, y: 742}]} />
-      <Loupe src="23_try_almost" x={33} y={413} w={324} h={156} scale={1.9} left={730} top={700} at={46} until={106} rot={-2} />
+        screens={[{src: '21_try', at: 0}, {src: '22_try_typed', at: 14}, {src: '23_try_almost', at: 34}, {src: '25_practice', at: 80}, {src: '27_check', at: 98}]}
+        taps={[{at: 28, x: 195, y: 613}]} />
+      <Loupe src="23_try_almost" x={33} y={413} w={324} h={156} scale={1.9} left={730} top={700} at={40} until={84} rot={-2} />
+    </Stage>
+  </Paper>
+);
+
+/** Wrong, wrong again, then the right idea written in words: all three verdicts are the app's own. */
+const Answers: React.FC<{d: number}> = ({d}) => (
+  <Paper duration={d}>
+    <Side step="Run-through 04 · Wrong, then right" title="Stuck? *Hints.* Right idea? *Accepted.*" points={[[30, 'Wrong: a hint, not the answer'], [68, 'Wrong again: a bigger hint'], [108, 'Then answered in plain words'], [142, 'Same meaning counts as correct']]} />
+    <Stage duration={d}>
+      <Phone w={430} style={{left: 1230, top: 60}}
+        screens={[{src: '51_wrong_typed', at: 0}, {src: '52_hint1_tall', at: 28}, {src: '53_hint2_tall', at: 66}, {src: '54_words_typed_tall', at: 104}, {src: '55_words_ok_tall', at: 138}]}
+        taps={[{at: 24, x: 195, y: 715}, {at: 62, x: 195, y: 715}, {at: 134, x: 195, y: 767}]} />
+      <Loupe src="52_hint1_tall" x={33} y={445} w={324} h={96} scale={1.75} left={760} top={760} at={34} until={66} rot={-2} />
+      <Loupe src="53_hint2_tall" x={33} y={445} w={324} h={148} scale={1.75} left={760} top={740} at={70} until={106} rot={-2} />
+      <Loupe src="54_words_typed_tall" x={33} y={625} w={324} h={52} scale={1.95} left={720} top={800} at={110} until={140} rot={-2} />
+      <Loupe src="55_words_ok_tall" x={33} y={549} w={324} h={44} scale={2.1} left={690} top={800} at={144} rot={-2} />
     </Stage>
   </Paper>
 );
 
 const Ask: React.FC<{d: number}> = ({d}) => (
   <Paper duration={d}>
-    <Side step="Run-through 04 · Ask" title="Name a question. It opens that *exact* page." points={[[20, '“Exercise 5 Ques 3 can’t do it”'], [52, 'Bangla, English or Banglish'], [86, 'A first-step hint, never the answer'], [118, 'Speak with the keyboard mic']]} />
+    <Side step="Run-through 05 · Ask" title="Name a question. It opens that *exact* page." points={[[20, '“Exercise 5 Ques 3 can’t do it”'], [52, 'Bangla, English or Banglish'], [86, 'A first-step hint, never the answer'], [118, 'Speak with the keyboard mic']]} />
     <Stage duration={d}>
       <Phone w={430} style={{left: 1230, top: 60}}
         screens={[{src: '30_ask_typed', at: 0}, {src: '31_ask_tall', at: 36, scroll: [70, 130, 270]}]}
@@ -242,8 +258,8 @@ const More: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const phones: {title: string; sub: string; screens: Screen[]}[] = [
     {title: 'Chapters', sub: 'Mastery per chapter and lesson', screens: [{src: '28_chapters', at: 0}, {src: '29_chapter', at: 62}]},
-    {title: 'Exam planner', sub: 'Workbook + day-by-day routine', screens: [{src: '32_exams_tall', at: 0, scroll: [40, 120, 956]}]},
-    {title: 'Me', sub: 'Strengths and what to practise', screens: [{src: '33_me_tall', at: 0, scroll: [50, 125, 420]}]},
+    {title: 'Exam planner', sub: 'Workbook + day-by-day routine', screens: [{src: '32_exams_tall', at: 0, scroll: [30, 100, 956]}]},
+    {title: 'Me', sub: 'Strengths and what to practise', screens: [{src: '33_me_tall', at: 0, scroll: [40, 105, 420]}]},
   ];
   return (
     <Paper duration={d}>
@@ -336,7 +352,7 @@ const Outro: React.FC<{d: number}> = ({d}) => {
         <div style={{height: 6, width: 320, background: AMBER, borderRadius: 3, transform: `scaleX(${tween(f, 34, 46, MOVE)})`}} />
         <Headline text="Find the gap. Teach it. *Check* it closed." at={40} size={46} style={{marginTop: 38, justifyContent: 'center'}} />
         <Kicker at={58} style={{marginTop: 34, fontSize: 22}}>Team Future Frame · AI Builders Congress 2026</Kicker>
-        <Kicker at={64} style={{marginTop: 14, fontSize: 17}}>Synthetic demo data · Class 5 content most complete</Kicker>
+        <Kicker at={64} style={{marginTop: 14, fontSize: 17}}>Synthetic demo data</Kicker>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -350,13 +366,14 @@ const card = (d: number, text: string) => (
 const S = SHOTS;
 const WHOOSH = '789840', SWISH = '877976', SWOOSH = '585257', POPS = '878253', CLICK = '346126', RISER = '859482', IMPACT = '671306', CHIME = '878254';
 export const SFX: [number, string, number, number?][] = [
-  [14, IMPACT, 0.28, 50], [100, WHOOSH, 0.5],
+  [14, IMPACT, 0.28, 50], [84, WHOOSH, 0.5],
   [S.card1.from, SWOOSH, 0.45],
   [S.family.from + 12, SWISH, 0.45], [S.family.from + 27, SWISH, 0.4], [S.family.from + 38, SWISH, 0.36], [S.family.from + 47, SWISH, 0.32], [S.family.from + 54, SWISH, 0.3], [S.family.from + 100, POPS, 0.8],
   [S.card2.from, SWOOSH, 0.45],
   [S.today.from, WHOOSH, 0.4], [S.today.from + 40, POPS, 0.7], [S.today.from + S.today.duration - 20, CLICK, 0.45],
   [S.learn.from, WHOOSH, 0.35], [S.learn.from + 46, CLICK, 0.4], [S.learn.from + 72, CLICK, 0.4], [S.learn.from + 100, CLICK, 0.4], [S.learn.from + 122, POPS, 0.7],
-  [S.practise.from, SWISH, 0.4], [S.practise.from + 34, CLICK, 0.45], [S.practise.from + 46, POPS, 0.8], [S.practise.from + 80, CLICK, 0.45], [S.practise.from + 85, CHIME, 0.55],
+  [S.practise.from, SWISH, 0.4], [S.practise.from + 28, CLICK, 0.45], [S.practise.from + 40, POPS, 0.8],
+  [S.answers.from, SWISH, 0.4], [S.answers.from + 24, CLICK, 0.45], [S.answers.from + 34, POPS, 0.7], [S.answers.from + 62, CLICK, 0.45], [S.answers.from + 70, POPS, 0.7], [S.answers.from + 134, CLICK, 0.45], [S.answers.from + 140, CHIME, 0.6],
   [S.ask.from, WHOOSH, 0.35], [S.ask.from + 30, CLICK, 0.45], [S.ask.from + 56, POPS, 0.75], [S.ask.from + 112, POPS, 0.75],
   [S.more.from + 6, SWISH, 0.45], [S.more.from + 14, SWISH, 0.38], [S.more.from + 22, SWISH, 0.32],
   [S.bangla.from, WHOOSH, 0.35],
@@ -381,6 +398,7 @@ export const Film: React.FC<{bgm: boolean}> = ({bgm}) => (
     <Sequence {...at(S.today)}><Today d={S.today.duration} /></Sequence>
     <Sequence {...at(S.learn)}><Learn d={S.learn.duration} /></Sequence>
     <Sequence {...at(S.practise)}><Practise d={S.practise.duration} /></Sequence>
+    <Sequence {...at(S.answers)}><Answers d={S.answers.duration} /></Sequence>
     <Sequence {...at(S.ask)}><Ask d={S.ask.duration} /></Sequence>
     <Sequence {...at(S.more)}><More d={S.more.duration} /></Sequence>
     <Sequence {...at(S.bangla)}><Bangla d={S.bangla.duration} /></Sequence>

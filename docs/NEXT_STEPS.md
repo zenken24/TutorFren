@@ -377,5 +377,4 @@ Background docs: `docs/TUTORFREN_BUILD_WORKFLOW.md` (security design), `docs/TEC
    npx supabase stop && npx supabase start
    ```
    Hosted: Dashboard → Authentication → Providers → Google → paste the client ID and secret.
-3. In `apps/mobile/.env` set `EXPO_PUBLIC_GOOGLE_AUTH=1` and restart Expo with `-c`.
-   Until then the button shows "Google sign-in isn't set up yet".
+3. Restart Expo with `-c`. No app setting is needed: the button appears when the backend has Google on. Hosted also needs `tutorfren://**` under Authentication → URL Configuration → Redirect URLs. See README 5.5 for troubleshooting.

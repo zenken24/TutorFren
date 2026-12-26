@@ -28,7 +28,7 @@ export const secureStorage = {
   },
 };
 export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
-const ANON = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "missing-anon-key";
+export const ANON = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "missing-anon-key";
 
 export function makeClient(storageKey: string): SupabaseClient {
   return createClient(SUPABASE_URL, ANON, {
