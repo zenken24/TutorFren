@@ -251,7 +251,7 @@ Custom charts drawn with react-native-svg, sized to the phone with `onLayout`:
 - **stacked horizontal bars per chapter**;
 - a weekly **progress ring** and **mastery bars**.
 
-Lesson visuals are drawn the same way: pictures of real things to count (mangoes, balls, taka coins), fraction bars, pies, number lines, place-value blocks, vertical sums and equations. All labels are bilingual with Bangla digits in Bangla mode, and every chart has accessibility labels.
+Lesson visuals are drawn the same way: pictures of real things to count (mangoes, balls, taka coins), checked in code so no lesson step is saved without a picture, fraction bars, pies, number lines, place-value blocks, vertical sums and equations. All labels are bilingual with Bangla digits in Bangla mode, and every chart has accessibility labels.
 
 **Dashboards & reports**
 - An in-app **guardian dashboard** (per child) with the heatmap, pie chart, chapter bars, topics needing practice and suggested practice.

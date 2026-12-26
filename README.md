@@ -52,6 +52,9 @@ The guardian picks the class when adding a child. Only the primary guardian can 
 | **Me** | Strengths, topics to practise, mastery by chapter, language and voice settings, switch user |
 
 ### Lessons: 4 steps
+
+Every lesson, in both languages, has a picture in every step and in every worked-example step. To write all lessons ahead of time (so no child waits), run `npm run content:lessons` (resumable; `-- --grade 5 --limit 20` to do a few).
+
 1. **Learn:** the idea one small step at a time, with **Back / Next**. Every step has a real picture, never a blank (the lesson writer is told to pick the picture that shows the idea):
    - **real things to count**, drawn as little pictures that match the story: mangoes, apples, bananas, balls, balloons, flowers, pencils, candies, stars and taka coins (e.g. adding: 3 mangoes and 4 mangoes → put them together → count them; taking away crosses the things out in red). The lesson writer reuses the objects and numbers from the child's own textbook pages when they fit;
    - equations;
@@ -138,7 +141,7 @@ Lesson content is generated **once per lesson and language** from that lesson's 
 | `pairing-create`, `pairing-redeem` | One-time 6-digit codes for a child's own phone |
 | `shared-device-enroll`, `device-revoke` | Set up / remove a child on a phone |
 | `tutor-turn` | Adaptive next step, answer checking with hints, Ask-tab replies |
-| `lesson-content` | Step-by-step lesson + worked examples + practice problems (generated once, cached) |
+| `lesson-content` | Step-by-step lesson + worked examples + practice problems (generated once, cached). Every step is checked to have a working picture, blank ones are repaired, and lessons saved in an older format are rewritten when opened |
 | `textbook-lookup` | "Exercise 5 question 3" → exact page, with signed image URLs |
 | `transcribe` | Voice → text, audio kept in memory only |
 | `exam-planner` | Workbook + revision routine |
@@ -357,7 +360,7 @@ Use `-c` (clear cache) after changing any `.env` file or the colour/theme config
 
 | Check | Command | Result |
 |---|---|---|
-| Function unit tests: textbook resolver (40+ phrasings, every question maps to a valid page), redaction, mastery rules, mistake diagnosis and hints, exam planner, language guard | `npm run test:functions` | **105 / 105 pass** |
+| Function unit tests: textbook resolver (40+ phrasings, every question maps to a valid page), redaction, mastery rules, mistake diagnosis and hints, exam planner, language guard | `npm run test:functions` | **108 / 108 pass** |
 | Database access tests (pgTAP): child isolation, guardian limits, consent, hidden answers, sign-up roles | `npx supabase test db` | **29 / 29 pass** |
 | End-to-end against the running backend: roles, consent, pairing, shared phones, lookup, tutor, planner, summary, export, delete | `npm run smoke` | 36 checks (last recorded pass; not re-run on 26 Dec 2026) |
 | App tests: client separation, translation completeness, crash-report scrubbing, voice-file deletion, worked-example answer check, read-aloud text | `npm run test:mobile` | **20 / 20 pass** |
