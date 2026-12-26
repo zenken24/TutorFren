@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(29);
+select plan(32);
 
 -- synthetic users: guardian G, unlinked guardian U, students A (Rafi) and B (Nusrat)
 insert into auth.users (id, email) values
@@ -28,6 +28,9 @@ insert into explanations (student_id, concept_id, text, verdict) values
 insert into concept_mastery (student_id, concept_id, mastery, evidence_count) values
   ('00000000-0000-0000-0000-00000000000a', 'c-test', 0.9, 3), ('00000000-0000-0000-0000-00000000000b', 'c-test', 0.2, 3);
 
+insert into lesson_progress (student_id, lesson_id) values
+  ('00000000-0000-0000-0000-00000000000a', 'c1-l1'), ('00000000-0000-0000-0000-00000000000b', 'c1-l1');
+
 create function pg_temp.login(uid text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated',
     'user_metadata', json_build_object('role', 'guardian'))::text, true);  -- user_metadata.role must have no effect
@@ -38,6 +41,9 @@ set local role authenticated;
 select pg_temp.login('00000000-0000-0000-0000-00000000000a');
 select is((select count(*) from attempts), 1::bigint, 'student A sees only own attempts');
 select is((select count(*) from explanations), 1::bigint, 'student A sees only own explanations');
+select is((select count(*) from lesson_progress), 1::bigint, 'student A sees only own finished lessons');
+select throws_ok($$insert into lesson_progress (student_id, lesson_id) values ('00000000-0000-0000-0000-00000000000a', 'c1-l2')$$, '42501', null, 'a child cannot mark a lesson finished directly');
+select throws_ok($$update lesson_progress set lesson_id = 'x'$$, '42501', null, 'a child cannot edit finished lessons');
 select is((select count(*) from concept_mastery), 1::bigint, 'student A sees only own mastery');
 select is((select count(*) from students), 1::bigint, 'student A sees only own student row');
 select is((select count(*) from attempts where student_id = '00000000-0000-0000-0000-00000000000b'), 0::bigint, 'student A cannot read student B');

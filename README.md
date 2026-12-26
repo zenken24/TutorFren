@@ -141,7 +141,7 @@ Lesson content is generated **once per lesson and language** from that lesson's 
  ───────────────────────────────────────        ─────────────────────────────────────────────────────         ──────
  Student tabs · Lessons · Guardian mode  ──▶    Auth: guardians; children via pairing / shared enrolment
  SecureStore: login tokens only          HTTPS  Postgres + pgvector + Row-Level Security on every table
- Voice: record → upload → delete                16 Edge Functions (Deno/TS) ── _shared/llm.ts ──────────────▶  Gemini API
+ Voice: record → upload → delete                17 Edge Functions (Deno/TS) ── _shared/llm.ts ──────────────▶  Gemini API
                                                 Private bucket: textbook page images (signed URLs)
                                                 pg_cron: cleanup / retention jobs
 ```
@@ -161,6 +161,7 @@ Lesson content is generated **once per lesson and language** from that lesson's 
 | `pairing-create`, `pairing-redeem` | One-time 6-digit codes for a child's own phone |
 | `shared-device-enroll`, `device-revoke` | Set up / remove a child on a phone |
 | `tutor-turn` | Adaptive next step, answer checking with hints, Ask-tab replies |
+| `lesson-complete` | Saves that a child finished a lesson, only if they really answered at least 4 of its questions (`lesson_progress` table, read-only for the child) |
 | `lesson-content` | Step-by-step lesson + worked examples + practice problems (generated once, cached). Every step is checked to have a working picture, blank ones are repaired, and lessons saved in an older format are rewritten when opened |
 | `textbook-lookup` | "Exercise 5 question 3" → exact page, with signed image URLs |
 | `transcribe` | Voice → text, audio kept in memory only |
@@ -389,7 +390,7 @@ Use `-c` (clear cache) after changing any `.env` file or the colour/theme config
 | Check | Command | Result |
 |---|---|---|
 | Function unit tests: textbook resolver (40+ phrasings, every question maps to a valid page), redaction, mastery rules, mistake diagnosis and hints, exam planner, language guard | `npm run test:functions` | **108 / 108 pass** |
-| Database access tests (pgTAP): child isolation, guardian limits, consent, hidden answers, sign-up roles | `npx supabase test db` | **29 / 29 pass** |
+| Database access tests (pgTAP): child isolation, guardian limits, consent, hidden answers, sign-up roles | `npx supabase test db` | **32 / 32 pass** |
 | End-to-end against the running backend: roles, consent, pairing, shared phones, lookup, tutor, planner, summary, export, delete | `npm run smoke` | 36 checks (last recorded pass; not re-run on 26 Dec 2026) |
 | App tests: client separation, translation completeness, crash-report scrubbing, voice-file deletion, worked-example answer check, read-aloud text | `npm run test:mobile` | **20 / 20 pass** |
 | Typecheck (functions + app) | `npm run typecheck` | clean |
@@ -405,13 +406,12 @@ Function, database, app, typecheck, lint and invariant results are from 26 Decem
 
 ## 9. Project status
 
-**Done and checked (local):** all 228 lessons of Classes 3 to 6 are written in both languages with a picture in every step (456 of 456); every concept has practice questions; all 488 textbook chunks are embedded; page pictures use each class's own page numbering; teach-it-back is on the lesson-complete screen; Google sign-in shows itself when the backend has it on.
+**Done and checked (local):** all 228 lessons of Classes 3 to 6 are written in both languages with a picture in every step (456 of 456); every concept has practice questions; all 488 textbook chunks are embedded; page pictures use each class's own page numbering; teach-it-back is on the lesson-complete screen; finished lessons are saved and shown as **Finished** in the chapter list, and reopening one shows the finished screen; Google sign-in shows itself when the backend has it on.
 
 **Still open:**
 - **Hosted Supabase is behind this code** (checked 26 Dec 2026): migrations `…009_multi_grade` and `…010_contextual_graph_rag` are not applied, `student-update-grade` is not deployed, the deployed functions date from 20 November, and the hosted database has none of the pre-written lessons or the re-embedded chunks. Until this is deployed, the Android build shows old behaviour and each first lesson open waits for the model. Deploying changes the live backend, so it needs the owner's go-ahead.
 - **Google sign-in on hosted:** the Google provider is off on the hosted project (`/auth/v1/settings` says `"google": false`); see 5.5.
 - **Gemini transcription (`transcribe`)** is built but not used by a screen on purpose: voice goes through the phone keyboard's microphone, so no audio reaches TutorFren.
-- **Lesson completion** is not saved after leaving the lesson (question results and mastery are).
 - **Content needs review:** 8 draft concept rubrics, unverified OCR question text, machine-extracted Classes 3, 4 and 6, Bangla UI wording, Class 6 Bangla page numbering (the Bangla book is not page-aligned with the English one).
 - **Before real children use it:** see Part I of `docs/NEXT_STEPS.md`.
 
@@ -436,10 +436,10 @@ TutorFren/
 │       ├── lib/                      session (one login per person), supabase client, guardian helpers, textbook, voice, lock
 │       └── i18n/                     bn.json, en.json
 ├── supabase/
-│   ├── migrations/                   10 migrations: schema + RLS, functions, storage + retention, sessions,
+│   ├── migrations/                   11 migrations: schema + RLS, functions, storage + retention, sessions,
 │   │                                 guardian dashboard, devices per child, lesson content, service grants, classes 3-6,
 │   │                                 contextual retrieval + Graph RAG
-│   ├── functions/                    16 Edge Functions + _shared/ (llm, language, http, mastery, planner, redact,
+│   ├── functions/                    17 Edge Functions + _shared/ (llm, language, http, mastery, planner, redact,
 │   │                                 learner, grade, diagnose, hints, judge, textbook resolver + index)
 │   ├── tests/rls_test.sql            pgTAP access tests
 │   ├── seed.sql · seed/demo.ts       curriculum seed · synthetic demo family

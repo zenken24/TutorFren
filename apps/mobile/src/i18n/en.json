@@ -348,5 +348,6 @@
  "place.thousands": "Thousands",
  "place.hundreds": "Hundreds",
  "place.tens": "Tens",
- "place.ones": "Ones"
+ "place.ones": "Ones",
+ "lesson.doneTag": "Finished"
 }

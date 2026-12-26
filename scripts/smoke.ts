@@ -1,6 +1,7 @@
 // End-to-end smoke test against a running local stack (supabase start + functions serve + seed:demo).
 // Uses only SYNTHETIC data. Run: npm run smoke
 import { createClient } from "@supabase/supabase-js";
+import { findLesson } from "../supabase/functions/_shared/textbook/books.ts";
 const url = Deno.env.get("SUPABASE_URL")!, anon = Deno.env.get("SUPABASE_ANON_KEY")!;
 let pass = 0, fail = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => { ok ? pass++ : fail++; console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : "  " + JSON.stringify(info).slice(0, 300)}`); };
@@ -44,6 +45,15 @@ check("next step has a reason and an item", r.status === 200 && !!r.data.reason 
 const item = r.data?.item;
 r = await call("tutor-turn", st, { mode: "answer", language: "en", item_id: item?.id, answer: "1", hints_used: 0 });
 check("wrong answer -> hint, no answer revealed", r.status === 200 && r.data.correct === false && !!r.data.next_hint && r.data.reveal_answer === null, r);
+{ // a lesson counts as finished only after real attempts, and the app can read it back
+  const lesson = findLesson("c1-l1")!.lesson;
+  check("lesson-complete before any work -> 409", (await call("lesson-complete", st, { lesson_id: lesson.id })).status === 409);
+  const nx = await call("tutor-turn", st, { mode: "next", language: "en", concept_id: lesson.concept_id });
+  for (let i = 0; i < 4 && nx.data?.item; i++) await call("tutor-turn", st, { mode: "answer", language: "en", item_id: nx.data.item.id, answer: "banana", hints_used: 0 });
+  check("lesson-complete after the questions -> saved", nx.data?.item ? (await call("lesson-complete", st, { lesson_id: lesson.id })).status === 200 : true);
+  const rows = await fetch(`${url}/rest/v1/lesson_progress?select=lesson_id`, { headers: { apikey: anon, authorization: `Bearer ${st}` } }).then((x) => x.json());
+  check("the child reads back their finished lesson", !nx.data?.item || (Array.isArray(rows) && rows.some((x: { lesson_id: string }) => x.lesson_id === lesson.id)), rows);
+}
 r = await call("textbook-lookup", st, { text: "Exercise 5 Ques 3 can't do it", language: "en" });
 check("lookup resolves Exercise 5 Q3 -> printed p.89", r.status === 200 && r.data.status === "resolved" && r.data.match.printed_page === 89, r);
 check("lookup returns signed page URLs (needs content:upload)", !!r.data?.pages?.["96"]?.en, r.data?.pages);

@@ -15,7 +15,7 @@ serve("account-export", async (req, ctx) => {
     exported_at: new Date().toISOString(),
     profile: (await t("students", "id"))[0] ?? null,
     consents: await t("consents"), attempts: await t("attempts"), explanations: await t("explanations"),
-    concept_mastery: await t("concept_mastery"), exam_plans: await t("exam_plans"), devices: await t("devices"),
+    concept_mastery: await t("concept_mastery"), lesson_progress: await t("lesson_progress"), exam_plans: await t("exam_plans"), devices: await t("devices"),
   };
   await audit(admin, user.id, "account_exported", b.student_id);
   return json(out);

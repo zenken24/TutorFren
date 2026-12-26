@@ -475,7 +475,6 @@ Say these calmly if asked.
 - **Gemini voice transcription** is built but not used on purpose; voice uses the phone keyboard's microphone.
 - **Page pictures** use each class's own page numbering. Class 6 Bangla pages are not aligned with the English book and are unverified.
 - **Heatmap:** it shows 12 weeks, but activity older than 60 days is deleted.
-- **Lesson completion** is not saved after leaving the lesson (question results and mastery are saved).
 - **Hosted server is behind** the latest code.
 - **Content** for Classes 3, 4 and 6 is unverified; no teacher has reviewed the marking guides.
 - **No pilot yet,** so no claim about learning improvement.

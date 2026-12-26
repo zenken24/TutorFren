@@ -348,5 +348,6 @@
  "place.thousands": "হাজার",
  "place.hundreds": "শতক",
  "place.tens": "দশক",
- "place.ones": "একক"
+ "place.ones": "একক",
+ "lesson.doneTag": "শেষ করেছ"
 }

@@ -116,7 +116,7 @@ Not applicable. No fine-tuning. Adaptation to Bangla and the NCTB curriculum com
 - **Local open-weight models:** four models on a local Ollama judge the 62 synthetic cases with the product's judge prompt: `qwen3:8b` 34 correct, `gemma3:4b` 33, `glm4:9b` 23, `deepseek-r1:8b` 10 (`evals/local/`).
 - **Automated tests:**
   - 105 function unit tests, including 40+ textbook-reference phrasings in English, Bangla and Banglish, a check that every one of the 486 questions maps to a valid page, and the mistake-diagnosis cases;
-  - 29 pgTAP database security tests;
+  - 32 pgTAP database security tests;
   - 36 end-to-end checks against the running backend;
   - 17 app tests.
 - **Live output checks:** responses scanned for wrong-language characters (zero English letters or digits in Bangla mode) and for leaked final answers.
@@ -235,7 +235,7 @@ About 100% of the UI code was written by Claude Code from our specs and screen d
 
 
 **Schema design, partitioning, indexes, retention, tiered storage**
-- **Schema:** Supabase Postgres with 10 migrations covering profiles/roles, students, guardian links, versioned consents, devices (composite key: one phone can hold several children), pairing codes (hashed), concepts, practice items, attempts, explanations, concept mastery, exam plans, day-level session events, curriculum chunks (with a 768-dim `vector` column), lesson content cache, audit log and rate limits.
+- **Schema:** Supabase Postgres with 11 migrations covering profiles/roles, students, guardian links, versioned consents, devices (composite key: one phone can hold several children), pairing codes (hashed), concepts, practice items, attempts, explanations, concept mastery, exam plans, day-level session events, curriculum chunks (with a 768-dim `vector` column), lesson content cache, audit log and rate limits.
 - **Access control:** Row-Level Security on every table, deny by default. Practice answers are column-restricted so app users can't read them.
 - **Storage:** textbook page images (WebP) live in a private bucket served via 10-minute signed URLs.
 - **Retention:** `pg_cron` jobs clean up expired pairing codes and old rate-limit windows. Deleting an account cascades to every row.
@@ -329,7 +329,7 @@ Lesson visuals are drawn the same way: pictures of real things to count (mangoes
 - 40+ reference phrasings are tested in three languages.
 - 31 hand-verified questions are flagged `verified`, and the Bangla and English books were cross-checked page by page.
 - AI output is language-validated before saving.
-- 105 unit tests, 29 pgTAP tests and 36 end-to-end checks.
+- 108 unit tests, 32 pgTAP tests and 39 end-to-end checks.
 
 **Privacy & compliance**
 - Guardian consent per feature (learning, voice, guardian view, research), versioned, with child assent.

@@ -3,7 +3,7 @@ import React from "react";
 import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { badgeOf, useMastery } from "../../../lib/hooks";
+import { badgeOf, useFinishedLessons, useMastery } from "../../../lib/hooks";
 import { label, title, useBook } from "../../../lib/textbook";
 import { currentLang, num } from "../../../i18n";
 import { Card, Chip, MasteryBadge, Row, Screen, T } from "../../../components/ui";
@@ -14,6 +14,7 @@ export default function Chapter() {
   const lang = currentLang();
   const { blocks, chapters } = useBook();
   const mastery = useMastery();
+  const finished = useFinishedLessons().data;
   const ch = chapters.find((c) => c.number === Number(n)) ?? chapters[0];
   const recommended = ch.lessons.find((l) => badgeOf(mastery.data?.get(l.concept_id)) !== "mastered");
   const sets = blocks.filter((b) => b.chapter === ch.number && (b.kind === "let_us_do" || b.kind === "let_us_try"));
@@ -31,7 +32,7 @@ export default function Chapter() {
             <Card label={title(l, lang)} onPress={() => router.push({ pathname: "/(student)/lesson/[id]", params: { id: l.id } })} className={recommended?.id === l.id ? "border-hot" : ""}>
               {recommended?.id === l.id ? <Chip tone="hot" title={t("ch.recommended")} /> : null}
               <T variant="h">{title(l, lang)}</T>
-              <Row className="justify-between"><MasteryBadge kind={badgeOf(mastery.data?.get(l.concept_id))} /><T variant="small">{t("ch.pages", { a: num(l.printed_pages[0]), b: num(l.printed_pages[1]) })}</T></Row>
+              <Row className="justify-between"><Row className="gap-2"><MasteryBadge kind={badgeOf(mastery.data?.get(l.concept_id))} />{finished?.has(l.id) ? <Chip tone="good" title={t("lesson.doneTag")} /> : null}</Row><T variant="small">{t("ch.pages", { a: num(l.printed_pages[0]), b: num(l.printed_pages[1]) })}</T></Row>
             </Card>
           </View>
         </Row>

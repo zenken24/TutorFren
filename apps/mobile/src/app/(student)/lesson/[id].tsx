@@ -3,7 +3,7 @@
 //   2 Try            one EASY problem
 //   3 Practice       3 adaptive problems   } both REQUIRED to complete the lesson
 //   4 Mastery check  1 harder problem      }
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import { callFn } from "../../../lib/supabase";
 import { useStudent } from "../../../lib/session";
 import { bookForLesson, label, title } from "../../../lib/textbook";
 import { currentLang, num } from "../../../i18n";
+import { useFinishedLessons } from "../../../lib/hooks";
 import { Btn, Card, Chip, Loading, Notice, Row, Screen, T } from "../../../components/ui";
 import { OpenInBook, PageCard } from "../../../components/PageCard";
 import { Practice } from "../../../components/Practice";
@@ -34,11 +35,20 @@ function LessonFlow({ id }: { id: string }) {
   const lesson = lessonById(id) ?? lessonById(firstLessonId)!;
   const [step, setStep] = useState<Step>("learn");
   const [done, setDone] = useState<Set<Step>>(new Set());
+  const finishedBefore = useFinishedLessons().data?.has(lesson.id) ?? false; // finished in an earlier visit
+  const [reviewing, setReviewing] = useState(false); // the child chose a step of a lesson they already finished
 
   // step-by-step content (also prepares this lesson's practice problems on the server)
   const content = useQuery({ queryKey: ["lesson-content", lesson.id, lang], staleTime: Infinity, retry: 1, queryFn: () => callFn<LessonContent>(client, "lesson-content", { lesson_id: lesson.id, language: lang }) });
   const chunks = useQuery({ queryKey: ["chunks", lesson.id], enabled: content.isError, queryFn: async () => (await client.from("curriculum_chunks").select("content,page_ref").eq("lesson_id", lesson.id).order("pdf_page")).data ?? [] });
   const ready = !content.isLoading; // practice waits until the problems exist
+  // while the child reads this lesson, get the next one ready in the background so opening it is instant
+  const { allLessons } = bookForLesson(id);
+  const nextLesson = allLessons[allLessons.findIndex((l) => l.id === lesson.id) + 1];
+  useEffect(() => {
+    if (!content.data || !nextLesson) return;
+    qc.prefetchQuery({ queryKey: ["lesson-content", nextLesson.id, lang], staleTime: Infinity, queryFn: () => callFn<LessonContent>(client, "lesson-content", { lesson_id: nextLesson.id, language: lang }) });
+  }, [content.data, nextLesson, lang, client, qc]);
 
   const exercises = lesson.block_ids.map(blockById).filter((b) => b && b.kind === "exercise");
   const openAsk = (q: string) => router.navigate({ pathname: "/(student)/ask", params: { q, chapter: String(lesson.chapter), k: String(Date.now()) } });
@@ -47,12 +57,15 @@ function LessonFlow({ id }: { id: string }) {
       <View className="flex-row flex-wrap gap-2">{exercises.map((b) => <Chip key={b!.id} tone="plain" title={`${label(b!, lang)} · ${lang === "bn" ? "পৃ." : "p."} ${num(b!.printed_pages[0])}`} onPress={() => openAsk(`${lang === "bn" ? "পৃষ্ঠা" : "page"} ${b!.printed_pages[0]} ${lang === "bn" ? "অনুশীলন" : "exercise"} ${b!.number}`)} />)}</View>
     </View>
   );
-  const complete = done.has("practice") && done.has("check");
+  const complete = (done.has("practice") && done.has("check")) || (finishedBefore && !reviewing);
   const finish = (s: Step) => {
     const next = new Set(done); next.add(s); setDone(next);
     const i = STEPS.indexOf(s);
-    if (next.has("practice") && next.has("check")) qc.invalidateQueries({ queryKey: ["next"] });
-    else if (i < STEPS.length - 1) setStep(STEPS[i + 1]);
+    if (next.has("practice") && next.has("check")) {
+      qc.invalidateQueries({ queryKey: ["next"] });
+      callFn(client, "lesson-complete", { lesson_id: lesson.id }).then(() => qc.invalidateQueries({ queryKey: ["lesson-progress"] })).catch(() => {}); // saved on the server so it survives leaving the lesson
+    }
+    if (!(next.has("practice") && next.has("check")) && i < STEPS.length - 1) setStep(STEPS[i + 1]);
   };
 
   return (
@@ -62,7 +75,7 @@ function LessonFlow({ id }: { id: string }) {
         <Chip tone="plain" title={t("common.back")} onPress={() => (router.canGoBack() ? router.back() : router.navigate({ pathname: "/(student)/chapter/[n]", params: { n: String(lesson.chapter) } }))} />
       </Row>
       <View className="flex-row flex-wrap gap-2">
-        {STEPS.map((s, i) => <Chip key={s} tone={s === step && !complete ? "teal" : done.has(s) ? "good" : "plain"} title={`${num(i + 1)}. ${t(`lesson.${s}`)}`} onPress={() => setStep(s)} />)}
+        {STEPS.map((s, i) => <Chip key={s} tone={s === step && !complete ? "teal" : done.has(s) ? "good" : "plain"} title={`${num(i + 1)}. ${t(`lesson.${s}`)}`} onPress={() => { setReviewing(true); setStep(s); }} />)}
       </View>
 
       {complete ? (

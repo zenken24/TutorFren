@@ -458,6 +458,8 @@ verify_jwt = false
 verify_jwt = false
 [functions.tutor-turn]
 verify_jwt = false
+[functions.lesson-complete]
+verify_jwt = false
 [functions.exam-planner]
 verify_jwt = false
 [functions.guardian-summary]
