@@ -10,6 +10,20 @@ TutorFren finds what a child doesn't yet understand, teaches it step by step at 
 
 ---
 
+## Download the Android app
+
+| | |
+|---|---|
+| **Get the APK** | [Download from the build page](https://expo.dev/accounts/zenken/projects/tutorfren/builds/80b94a50-e077-4286-b45a-54922bd9857d) (tap **Install** or **Download** on an Android phone) |
+| **Version** | 1.0.0, preview build of the commit `b7c7722` (all four classes, read-aloud, pictures in every lesson step) |
+| **Size** | about 108 MB |
+
+**Install:** open the link on the phone, download the `.apk`, open it, and allow *install unknown apps* for your browser once. The app talks to the hosted Supabase project, so it needs internet.
+
+The APK is not stored in the git history: it is larger than GitHub's 100 MB file limit. Attach it to a **GitHub Release** instead (*Releases → Draft a new release → drag the `.apk` in*). Build a fresh one with `cd apps/mobile && npx eas-cli build -p android --profile preview` (section 6). It can't receive over-the-air updates yet (`expo-updates` is not set up), so each new version is a new build and a new install.
+
+---
+
 ## Contents
 1. [Features](#1-features)
 2. [Architecture](#2-architecture)
