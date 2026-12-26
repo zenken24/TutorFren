@@ -53,7 +53,7 @@ The guardian picks the class when adding a child. Only the primary guardian can 
 
 ### Lessons: 4 steps
 1. **Learn:** the idea one small step at a time, with **Back / Next**. Every step has a real picture, never a blank (the lesson writer is told to pick the picture that shows the idea):
-   - dot counters (e.g. adding: two groups of dots → put them together → count them);
+   - **real things to count**, drawn as little pictures that match the story: mangoes, apples, bananas, balls, balloons, flowers, pencils, candies, stars and taka coins (e.g. adding: 3 mangoes and 4 mangoes → put them together → count them; taking away crosses the things out in red). The lesson writer reuses the objects and numbers from the child's own textbook pages when they fit;
    - equations;
    - fraction bars and round **pies** cut into equal slices;
    - a **number line** with a curved arrow for each jump (right to add, left to take away);

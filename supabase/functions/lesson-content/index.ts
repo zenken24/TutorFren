@@ -18,6 +18,8 @@ const VISUAL = {
   type: "object",
   properties: {
     type: { type: "string", enum: ["counters", "equation", "fraction", "pie", "numberline", "place", "column", "none"] },
+    item: { type: "string", enum: ["ball", "mango", "apple", "banana", "star", "flower", "coin", "pencil", "balloon", "candy"], description: "counters: the real thing drawn for each count (match the story)" },
+    crossed: { type: "integer", description: "counters: how many things of the FIRST group are crossed out (taking away)" },
     groups: { type: "array", items: { type: "integer" }, description: "counters: size of each group (each 0-20)" },
     op: { type: "string", enum: ["+", "-", "×", "÷", ""], description: "counters: how the groups are combined" },
     result: { type: "string", description: "counters/equation: the result to show" },
@@ -52,6 +54,10 @@ Use ONLY the TEXTBOOK PAGES given; do not invent facts or methods that are not t
   fraction (numerator/denominator), column (rows of a vertical sum or product, last row = answer), none.
   Also: fraction (a bar), pie (a round pie cut in equal slices, numerator shaded, denominator 2-12), numberline (start + jumps: right to add,
   left to subtract), place (value 0-9999 drawn as thousands/hundreds/tens/ones blocks).
+  PICTURES OF REAL THINGS: counters always set "item" to a real object that matches the story (mango, apple, banana, ball, balloon, flower,
+  pencil, candy, star, or coin for taka). Say the object in the words too ("3 mangoes and 4 mangoes."). For taking away, set "crossed" to how
+  many things of the first group are crossed out. For sharing or equal groups, give several groups of the same size. Reuse the objects and
+  numbers of the examples that are printed on the textbook pages whenever they fit, so the lesson matches the child's book.
   VERY VISUAL: EVERY step and EVERY worked-example step must have a real picture, never "none". Pick the picture that shows the idea:
   adding/subtracting small numbers = counters or numberline; big numbers or place value = place; sharing/grouping = counters;
   fractions = pie or fraction; long sums = column. The picture carries the idea; the words only say what to look at ("Look at the 3 blue dots.").
@@ -99,7 +105,7 @@ serve("lesson-content", async (req, ctx) => {
     try { o = await generateJson<Content>(SCHEMA, `${policy(grade)}\n\n${languageRule(b.language)}`, input, 6000); }
     catch { throw new HttpError(503, "content_unavailable"); }
     const visibleText = JSON.stringify([o.intro, o.steps, o.examples, o.easy_problem, o.practice, o.check])
-      .replace(/"(title|text|visual|type|groups|op|result|numerator|denominator|start|jumps|value|lines|problem|answer|steps|prompt|hints|difficulty|counters|equation|fraction|pie|numberline|place|column|none)"/g, "");
+      .replace(/"(title|text|visual|type|groups|op|result|numerator|denominator|item|crossed|ball|mango|apple|banana|star|flower|coin|pencil|balloon|candy|start|jumps|value|lines|problem|answer|steps|prompt|hints|difficulty|counters|equation|fraction|pie|numberline|place|column|none)"/g, "");
     if (inLanguage(visibleText, b.language)) out = o;
   }
   if (!out) throw new HttpError(503, "content_unavailable"); // never save content in the wrong language

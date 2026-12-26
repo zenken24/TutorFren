@@ -232,7 +232,7 @@ sequenceDiagram
   F-->>A: Steps and examples
 ```
 
-- **Learn:** small steps, one at a time, each with a picture (dots, equation, fraction bar, pie, number line, place-value blocks or vertical sum). Then two worked examples the child tries first and reveals step by step.
+- **Learn:** small steps, one at a time, each with a picture (pictures of mangoes, balls, taka coins and other real things, equation, fraction bar, pie, number line, place-value blocks or vertical sum). Then two worked examples the child tries first and reveals step by step.
 - **Try:** one easy problem.
 - **Practice:** three adaptive problems.
 - **Check:** one harder problem.

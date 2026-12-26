@@ -2,19 +2,43 @@
 // vertical sums. Kept deliberately plain so a 10-year-old can follow one idea at a time.
 import React from "react";
 import { View } from "react-native";
-import Svg, { Circle, Line, Path, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, Ellipse, G, Line, Path, Polygon, Rect, Text as SvgText } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import { num } from "../i18n";
 import { Text } from "./AppText";
 
-export interface Visual { type: "counters" | "equation" | "fraction" | "pie" | "numberline" | "place" | "column" | "none"; start?: number; jumps?: number[]; value?: number; groups?: number[]; op?: string; result?: string; numerator?: number; denominator?: number; lines?: string[] }
+export const ITEMS = ["ball", "mango", "apple", "banana", "star", "flower", "coin", "pencil", "balloon", "candy"] as const;
+export type ItemName = (typeof ITEMS)[number];
+export interface Visual { type: "counters" | "equation" | "fraction" | "pie" | "numberline" | "place" | "column" | "none"; item?: ItemName; crossed?: number; start?: number; jumps?: number[]; value?: number; groups?: number[]; op?: string; result?: string; numerator?: number; denominator?: number; lines?: string[] }
 const GROUP_COLORS = ["#035B7B", "#167B7B", "#FFAA00", "#B0D80B"];
 
-function Dots({ n, color }: { n: number; color: string }) {
-  const k = Math.max(0, Math.min(20, Math.round(n)));
+// One small picture of a real thing (24x24), so counting is about mangoes and balls, not abstract dots.
+function Thing({ item, size = 32 }: { item: ItemName; size?: number }) {
+  const art = {
+    ball: <><Circle cx={12} cy={12} r={10} fill="#2F80ED" /><Path d="M2.5 13 Q12 18 21.5 13" stroke="#fff" strokeWidth={2} fill="none" /><Path d="M12 2 Q8 12 12 22" stroke="#fff" strokeWidth={1.4} fill="none" opacity={0.6} /><Circle cx={8} cy={7} r={2} fill="#fff" opacity={0.5} /></>,
+    mango: <><Ellipse cx={12} cy={14} rx={8} ry={7} fill="#FFB020" transform="rotate(-20 12 14)" /><Ellipse cx={9.5} cy={12} rx={2.5} ry={1.6} fill="#FFD36B" transform="rotate(-20 9.5 12)" /><Path d="M13 7 Q17 2 21 5 Q17 8 13 7Z" fill="#3E9B3E" /></>,
+    apple: <><Path d="M12 7 C7 3 2 8 4 14 C6 21 10 22 12 20 C14 22 18 21 20 14 C22 8 17 3 12 7Z" fill="#E5383B" /><Path d="M12 7 Q12 3 14 2" stroke="#6B3E1B" strokeWidth={1.6} fill="none" /><Path d="M14 4 Q18 2 19 5 Q15 6 14 4Z" fill="#3E9B3E" /><Circle cx={8} cy={11} r={1.6} fill="#fff" opacity={0.45} /></>,
+    banana: <><Path d="M3 7 Q4 20 19 19 Q22 18 21 16 Q10 17 7 6 Q4 4 3 7Z" fill="#FFD84A" stroke="#C99A00" strokeWidth={1} /><Path d="M3 7 L5 4" stroke="#6B3E1B" strokeWidth={2} /></>,
+    star: <Polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6" fill="#FFC400" stroke="#E09A00" strokeWidth={1} />,
+    flower: <><G fill="#FF7BAC"><Circle cx={12} cy={5.5} r={4} /><Circle cx={18.3} cy={10} r={4} /><Circle cx={16} cy={17.5} r={4} /><Circle cx={8} cy={17.5} r={4} /><Circle cx={5.7} cy={10} r={4} /></G><Circle cx={12} cy={12} r={3.6} fill="#FFD400" /></>,
+    coin: <><Circle cx={12} cy={12} r={10} fill="#F2B705" stroke="#B88700" strokeWidth={1.5} /><Circle cx={12} cy={12} r={7} fill="none" stroke="#B88700" strokeWidth={1} /><SvgText x={12} y={17} fontSize={13} fontWeight="bold" fill="#7A5A00" textAnchor="middle">৳</SvgText></>,
+    pencil: <><Rect x={9} y={2} width={6} height={15} fill="#FFC400" /><Rect x={9} y={2} width={6} height={3} fill="#F28B9B" /><Polygon points="9,17 15,17 12,23" fill="#F1D3A8" /><Polygon points="11,21 13,21 12,23" fill="#333" /></>,
+    balloon: <><Ellipse cx={12} cy={9} rx={7} ry={8} fill="#E5383B" /><Polygon points="12,17 10,20 14,20" fill="#E5383B" /><Path d="M12 20 Q9 22 12 24" stroke="#555" strokeWidth={1} fill="none" /><Ellipse cx={9} cy={6} rx={1.8} ry={2.6} fill="#fff" opacity={0.45} /></>,
+    candy: <><Polygon points="2,6 8,12 2,18" fill="#FF7BAC" /><Polygon points="22,6 16,12 22,18" fill="#FF7BAC" /><Circle cx={12} cy={12} r={6.5} fill="#7B61FF" /><Path d="M7.5 9 Q12 13 16.5 9" stroke="#fff" strokeWidth={1.4} fill="none" /></>,
+  }[item];
+  return <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">{art}</Svg>;
+}
+// A group of n things; the last `crossed` ones get a red cross (taking away).
+function Things({ n, item, crossed = 0 }: { n: number; item: ItemName; crossed?: number }) {
+  const k = Math.max(0, Math.min(20, Math.round(n))), x = Math.max(0, Math.min(k, Math.round(crossed)));
   return (
-    <View className="flex-row flex-wrap justify-center gap-1.5" style={{ maxWidth: 5 * 22 }}>
-      {Array.from({ length: k }).map((_, i) => <View key={i} style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: color }} />)}
+    <View className="flex-row flex-wrap justify-center gap-1" style={{ maxWidth: 5 * 38 }}>
+      {Array.from({ length: k }).map((_, i) => (
+        <View key={i} style={{ opacity: i >= k - x ? 0.45 : 1 }}>
+          <Thing item={item} />
+          {i >= k - x ? <Svg width={32} height={32} viewBox="0 0 24 24" style={{ position: "absolute" }}><Line x1={3} y1={3} x2={21} y2={21} stroke="#D62828" strokeWidth={3} strokeLinecap="round" /><Line x1={21} y1={3} x2={3} y2={21} stroke="#D62828" strokeWidth={3} strokeLinecap="round" /></Svg> : null}
+        </View>
+      ))}
     </View>
   );
 }
@@ -105,7 +129,7 @@ export function LessonVisual({ v }: { v?: Visual | null }) {
             <React.Fragment key={i}>
               {i > 0 && v.op ? <Big color="#4A6670">{v.op}</Big> : null}
               <View className="items-center gap-1 p-2 rounded-card border border-surface-line bg-surface">
-                <Dots n={g} color={GROUP_COLORS[i % GROUP_COLORS.length]} />
+                <Things n={g} item={v.item && ITEMS.includes(v.item) ? v.item : "ball"} crossed={i === 0 ? v.crossed : 0} />
                 <Text style={{ fontSize: 14, fontWeight: "700", color: GROUP_COLORS[i % GROUP_COLORS.length] }}>{num(g)}</Text>
               </View>
             </React.Fragment>
