@@ -361,7 +361,7 @@ Do **not** skip any of these:
 | See function logs | the terminal running `functions:serve` (should never show children's text) |
 | Stop everything | Ctrl+C on functions → `npx supabase stop` |
 
-Background docs: `docs/TUTORFREN_BUILD_WORKFLOW.md` (security design), `docs/TECH_STACK.md`, `docs/DECISIONS.md` (choices that differ from the plan), `docs/BUILD_PROGRESS.md` (what's done).
+Background docs: `docs/TUTORFREN_BUILD_WORKFLOW.md` (security design), `docs/TECH_STACK.md`, `docs/DECISIONS.md` (choices that differ from the plan).
 
 ---
 
