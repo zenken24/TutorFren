@@ -1,0 +1,4 @@
+node_modules/
+out/
+# Mixkit license: do not redistribute the music file on its own
+public/audio/bgm/

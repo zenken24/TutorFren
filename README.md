@@ -10,6 +10,12 @@ TutorFren finds what a child doesn't yet understand, teaches it step by step at 
 
 ---
 
+## Watch the launch film
+
+[**60-second launch film**](launch-film/tutorfren-launch.mp4): every feature and a run-through, on synthetic demo data. Source and notes in [`launch-film/`](launch-film/README.md).
+
+---
+
 ## Download the Android app
 
 | | |
@@ -404,6 +410,7 @@ Function, database, app, typecheck, lint and invariant results are from 26 Decem
 ```
 TutorFren/
 ├── apps/mobile/                      Expo app
+├── launch-film/                      60 s launch film (Remotion)
 │   └── src/
 │       ├── app/
 │       │   ├── index.tsx             first screen (log in / create account) and "Who's using TutorFren?"

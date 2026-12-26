@@ -66,6 +66,7 @@ Used for offline evaluation only, on synthetic data (`evals/local/`).
 ## Links
 - Repository: https://github.com/zenken24/TutorFren
 - Demo video: _record and add_
+- Launch film (60 s, made from app screenshots): https://github.com/zenken24/TutorFren/blob/main/launch-film/tutorfren-launch.mp4
 
 ## Before you submit
 - **Commit and push** so the repository shows what the form claims.
