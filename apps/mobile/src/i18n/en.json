@@ -341,5 +341,8 @@
  "lesson.allSteps": "Show all steps",
  "lesson.explainMore": "Explain it another way",
  "lesson.askMore": "Explain this more simply, with a small example: {{title}}",
- "lesson.gotIt": "Got it"
+ "lesson.gotIt": "Got it",
+ "listen.play": "Listen",
+ "listen.stop": "Stop",
+ "listen.noVoice": "This phone has no voice for this language yet. Open the phone's Settings, find Text-to-speech, and add it."
 }

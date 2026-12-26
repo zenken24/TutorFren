@@ -1,6 +1,6 @@
 # TutorFren
 
-**A bilingual (Bangla / English) adaptive maths tutor for Grade 5 children in Bangladesh, built on the NCTB Class 5 Elementary Mathematics textbook (academic year 2026).**
+**A bilingual (Bangla / English) adaptive maths tutor for children in Classes 3 to 6 in Bangladesh, built on the NCTB Mathematics textbooks (academic year 2026). Class 5 is the most complete.**
 
 Team Future Frame · AI Builders Congress 2026 · LearnSphere AI / AI Teacher track
 
@@ -19,7 +19,7 @@ TutorFren finds what a child doesn't yet understand, teaches it step by step at 
 6. [Run](#6-run)
 7. [Demo walkthrough](#7-demo-walkthrough)
 8. [Tests and checks](#8-tests-and-checks)
-9. [Troubleshooting](#9-troubleshooting)
+9. [Project status](#9-project-status)
 10. [Project structure](#10-project-structure)
 
 ---
@@ -34,11 +34,19 @@ TutorFren finds what a child doesn't yet understand, teaches it step by step at 
   - **Their own phone:** the guardian gets a one-time **6-digit pairing code** (valid 10 minutes, single use) to type on the child's phone.
 - **"Who's using TutorFren?"** appears after login. It shows one tile per child set up on this phone (only the signed-in guardian's children), plus a locked **Guardian** tile. Several children can share one phone, each with an optional 4-digit PIN.
 
+### Classes 3, 4, 5 and 6
+The guardian picks the class when adding a child. Only the primary guardian can change it later, after a sign-in within the last 5 minutes. Progress in the previous class is kept.
+
+| Class | Textbook index | Practice questions |
+|---|---|---|
+| 5 | Built and partly hand-checked | Seeded for chapters 1 and 5, plus generated per lesson |
+| 3, 4, 6 | Machine-extracted, **not verified** | Generated per lesson |
+
 ### Student mode: 5 tabs
 | Tab | What it does |
 |---|---|
 | **Today** | The one adaptive "next step" with a one-line reason, a continue-lesson card, an exam countdown and a weekly progress ring |
-| **Chapters** | All 10 chapters with mastery bars → each chapter's lessons (status badges, "Recommended next") and the book's own exercises |
+| **Chapters** | All chapters of the child's class with mastery bars → each chapter's lessons (status badges, "Recommended next") and the book's own exercises |
 | **Ask** | Curriculum-only tutor chat with voice input. Typing a book reference like *"Exercise 5 Ques 3 can't do it"* or *"অনুশীলনী ৫ প্রশ্ন ৩"* opens **that exact textbook page**: zoom, swipe to the next page, switch between the Bangla and English books. The tutor then gives the first step as a hint, never the final answer |
 | **Exams** | Exam planner. Enter the exam name, date, marks, chapters and question pattern to get a workbook weighted to weak topics plus a day-by-day revision routine ending before the exam |
 | **Me** | Strengths, topics to practise, mastery by chapter, language and voice settings, switch user |
@@ -50,7 +58,7 @@ TutorFren finds what a child doesn't yet understand, teaches it step by step at 
    - fraction bars;
    - vertical sums.
 
-   Then **2 worked examples**. The child **tries each one first**, then the steps open one at a time (**Show next step** / **Show all steps**) and the answer appears at the end. Every step also has **Explain it another way**, which sends the step to the tutor chat.
+   Then **2 worked examples**. The child **tries each one first**, then the steps open one at a time (**Show next step** / **Show all steps**) and the answer appears at the end. Every step, example and practice question has a **Listen** button that reads it aloud with the phone's own voice (tap again to stop). Every step also has **Explain it another way**, which sends the step to the tutor chat.
 2. **Try an easy one:** a single easy problem, with hints.
 3. **Practice:** 3 adaptive problems. *Required.* Made easy to do: the keyboard opens by itself (number keyboard for sums, with quick keys for `r`, `/` and `.`), Enter checks, a **Show me a hint** button gives a hint whenever the child asks, and dots show progress.
 4. **Show what you know** (the mastery check): one harder new problem. *Required.* The lesson is complete only after both Practice and this step.
@@ -108,7 +116,7 @@ Lesson content is generated **once per lesson and language** from that lesson's 
  ───────────────────────────────────────        ─────────────────────────────────────────────────────         ──────
  Student tabs · Lessons · Guardian mode  ──▶    Auth: guardians; children via pairing / shared enrolment
  SecureStore: login tokens only          HTTPS  Postgres + pgvector + Row-Level Security on every table
- Voice: record → upload → delete                15 Edge Functions (Deno/TS) ── _shared/llm.ts ──────────────▶  Gemini API
+ Voice: record → upload → delete                16 Edge Functions (Deno/TS) ── _shared/llm.ts ──────────────▶  Gemini API
                                                 Private bucket: textbook page images (signed URLs)
                                                 pg_cron: cleanup / retention jobs
 ```
@@ -118,12 +126,13 @@ Lesson content is generated **once per lesson and language** from that lesson's 
 | Mobile app | Expo SDK 58 (React Native, TypeScript), expo-router, NativeWind, TanStack Query, zod, i18next, Noto Sans Bengali, expo-secure-store, expo-audio, expo-local-authentication, expo-screen-capture, expo-web-browser, react-native-svg |
 | Backend | Supabase: PostgreSQL, pgvector, Row-Level Security, Auth, Storage, Edge Functions (Deno), pg_cron |
 | AI | Google Gemini via `@google/genai`, model `gemini-3.1-flash-lite` (text, structured JSON, audio). Embeddings `gemini-embedding-001` (768 dimensions) |
-| Content | Index of both NCTB Grade 5 Maths books (`content/textbook/index.json`), page images (WebP), curriculum chunks, rubrics |
+| Content | NCTB Maths textbook indexes for Classes 3-6 (`content/textbook/`), page images (WebP), curriculum chunks, rubrics |
 
 ### Edge Functions
 | Function | Purpose |
 |---|---|
 | `student-create`, `consent` | Add a child; record versioned consent and child assent |
+| `student-update-grade` | Change a child's class (primary guardian, recent sign-in) |
 | `pairing-create`, `pairing-redeem` | One-time 6-digit codes for a child's own phone |
 | `shared-device-enroll`, `device-revoke` | Set up / remove a child on a phone |
 | `tutor-turn` | Adaptive next step, answer checking with hints, Ask-tab replies |
@@ -141,7 +150,7 @@ The book has no "Exercise 5.3" numbering. It uses four item types:
 - **Exercise / অনুশীলন** and **Task / কাজ:** inline, with numbers restarting in each sub-section.
 - **Let us try / দেখি পারি কি না:** self-check before each "Let us do".
 
-Printed page = PDF page − 7 in both books. The index covers **10 chapters, 70 lessons, 339 blocks, 486 questions**.
+For Class 5, printed page = PDF page − 7 in both books, and the index covers **10 chapters, 70 lessons, 339 blocks, 486 questions**.
 
 How a request is resolved:
 1. `parseReference()` (`supabase/functions/_shared/textbook/resolver.ts`) reads English, Bangla, Banglish, Bangla digits and typos: "ex 5 q3", "অনুশীলনী ৫ এর ৩ নং", "page 16 question 8".
@@ -157,6 +166,7 @@ How a request is resolved:
 
 | Promise | How it is enforced |
 |---|---|
+| Read-aloud sends nothing out | The **Listen** buttons use the phone's own text-to-speech. The lesson text is not sent to any server and no audio is made or kept by the app |
 | Children's voices are never stored | Audio exists only in the function's memory during transcription (`store:false`). The phone deletes its recording in `finally` and sweeps leftovers at start-up. No audio column or bucket exists (checked automatically) |
 | One child can never see another's data | Row-Level Security on every table, deny by default. Proven by database tests |
 | Guardians see a summary, not surveillance | Guardians have no direct access to learning tables, only `guardian_summary()`: aggregates and day-level activity, no text |
@@ -178,6 +188,7 @@ The security rules for contributors are in `CLAUDE.md`. The full design is in `d
 | Tutor (Ask tab) | Grounded in the child's textbook pages. **Never gives the final answer**: gives the first step and asks the child to do it. At most 3 plain sentences. Says it isn't sure and suggests asking the teacher when the book doesn't cover the question |
 | Lessons | Step-by-step explanation with pictures and 2 worked examples, from that lesson's pages. Written at a young child's reading level (short sentences, everyday objects like mangoes and taka, maths words explained). Generated once per language and cached |
 | Practice | Problems at the right difficulty (easy for "Try", harder for the mastery check). Wrong answers are diagnosed in code: the band (almost / partial / wrong) sets the feedback and the mastery change, and the mistake picks the first hint. Hints before answers |
+| Retrieval | 488 curriculum chunks across Classes 3-6, split at lesson boundaries, plus the prerequisite concept's chunk while the topic is not mastered |
 | Voice | Speech → text in about 2 seconds. The child sees and can edit the text before sending |
 | Textbook lookup | Deterministic parser first; AI only as a fallback for unusual phrasing |
 
@@ -208,6 +219,11 @@ These never run in the app or in an Edge Function, and the product's model still
 Results on 62 synthetic cases (Apple Silicon Mac, 18 GB RAM): `qwen3:8b` 34 correct, `gemma3:4b` 33, `glm4:9b` 23, `deepseek-r1:8b` 10 (39 invalid replies, possibly my 400-token limit). None is accurate enough to replace the hosted model. `CLAUDE.md` rule 11 allows local models for synthetic evals only, and `check-invariants.sh` fails the build if the app or an Edge Function mentions Ollama.
 
 **Keys:** the free Gemini tier is for synthetic data only. For real children, use a key from a billing-enabled project: set `APP_ENV=prod` and `GEMINI_API_KEY_PROD`.
+
+---
+
+### Measured results (synthetic data)
+- **Retrieval** (40 Class 5 queries): the right lesson is in the top 4 for 97.5%. Model-written chunk context did **not** improve on plain lesson chunks, and the queries are mostly lesson titles, so the test is easy (`evals/retrieval-results.json`).
 
 ---
 
@@ -341,18 +357,28 @@ Use `-c` (clear cache) after changing any `.env` file or the colour/theme config
 |---|---|---|
 | Function unit tests: textbook resolver (40+ phrasings, every question maps to a valid page), redaction, mastery rules, mistake diagnosis and hints, exam planner, language guard | `npm run test:functions` | **105 / 105 pass** |
 | Database access tests (pgTAP): child isolation, guardian limits, consent, hidden answers, sign-up roles | `npx supabase test db` | **29 / 29 pass** |
-| End-to-end against the running backend: roles, consent, pairing, shared phones, lookup, tutor, planner, summary, export, delete | `npm run smoke` | **36 / 36 pass** |
-| App tests: client separation, translation completeness, crash-report scrubbing, voice-file deletion, worked-example answer check | `npm run test:mobile` | **17 / 17 pass** |
+| End-to-end against the running backend: roles, consent, pairing, shared phones, lookup, tutor, planner, summary, export, delete | `npm run smoke` | 36 checks (last recorded pass; not re-run on 26 Dec 2026) |
+| App tests: client separation, translation completeness, crash-report scrubbing, voice-file deletion, worked-example answer check, read-aloud text | `npm run test:mobile` | **20 / 20 pass** |
 | Typecheck (functions + app) | `npm run typecheck` | clean |
-| Lint | `npm run lint` | 0 errors |
+| Lint | `npm run lint` | 0 errors, 3 warnings |
 | Security invariants: RLS on every table, no audio storage, no keys in the app, Gemini only through `llm.ts` | `bash scripts/check-invariants.sh` | pass |
-| Android bundle | `cd apps/mobile && npx expo export --platform android` | builds |
+| Android bundle | `cd apps/mobile && npx expo export --platform android` | builds (last recorded; not re-run on 26 Dec 2026) |
+
+Function, database, app, typecheck, lint and invariant results are from 26 December 2026.
 
 `npm run smoke` and `npx supabase test db` need the backend running (§6, Terminal 1).
 
 ---
 
-## 9. Project structure
+## 9. Project status
+
+- **Hosted Supabase is behind this code** (checked 26 Dec 2026): migrations `…009_multi_grade` and `…010_contextual_graph_rag` are not applied, `student-update-grade` is not deployed, and the deployed functions date from 20 November.
+- **Content needs review:** 8 draft concept rubrics, unverified OCR question text, Bangla UI wording.
+- **Before real children use it:** see Part I of `docs/NEXT_STEPS.md`.
+
+---
+
+## 10. Project structure
 
 ```
 TutorFren/
@@ -371,9 +397,9 @@ TutorFren/
 │       └── i18n/                     bn.json, en.json
 ├── supabase/
 │   ├── migrations/                   10 migrations: schema + RLS, functions, storage + retention, sessions,
-│   │                                 guardian dashboard, devices per child, lesson content, classes 3-6,
+│   │                                 guardian dashboard, devices per child, lesson content, service grants, classes 3-6,
 │   │                                 contextual retrieval + Graph RAG
-│   ├── functions/                    15 Edge Functions + _shared/ (llm, language, http, mastery, planner, redact,
+│   ├── functions/                    16 Edge Functions + _shared/ (llm, language, http, mastery, planner, redact,
 │   │                                 learner, grade, diagnose, hints, judge, textbook resolver + index)
 │   ├── tests/rls_test.sql            pgTAP access tests
 │   ├── seed.sql · seed/demo.ts       curriculum seed · synthetic demo family

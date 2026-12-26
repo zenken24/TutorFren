@@ -1,5 +1,17 @@
 # Build progress (resume notes)
 
+## Current state (26 December 2026)
+- Classes 3-6, 16 Edge Functions, 10 migrations, 488 curriculum chunks.
+- Wrong-answer diagnosis (`_shared/diagnose.ts`, `hints.ts`): closeness band, mistake-specific first hint, softer mastery
+  penalty for near misses.
+- Interactive Learn (try each example first, reveal steps, ask for another explanation), easier Practice, and simpler
+  child-level wording in lessons, tutor replies and app text.
+- Checked today: 105 function tests, 29 pgTAP tests, 17 app tests, typecheck and invariants pass; lint 0 errors.
+  Not re-run: smoke test, Android bundle, device test.
+- Hosted project is behind: migrations 009 and 010 not applied, `student-update-grade` not deployed.
+
+The sections below are the earlier record (November) and some counts and gaps in them are out of date.
+
 ## Done and checked
 - Textbook index: `content/textbook/index.json` (10 chapters, 70 lessons, 339 blocks, 486 questions, 750 sub-items),
   `pages.en.json` (182 hand-written page summaries). English structure read fully; Bangla titles/headings read visually.

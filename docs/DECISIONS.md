@@ -52,3 +52,6 @@
     shape as Class 5, so the resolver and the app need no new concept. "Exercise c.s" sets (Class 6) are numbered question sets.
 23. **Practice items for Classes 3, 4, 6 are generated per lesson** by `lesson-content` (answers stay on the server);
     only Class 5 has the seeded, computed arithmetic items (decision 14).
+24. **Wrong practice answers are diagnosed by plain code, not a model** (`_shared/diagnose.ts`): it is predictable,
+    testable, free and sends nothing to an AI. Only the closeness band reaches the app, never the answer or mistake type.
+    The number of hints and the point where the answer is revealed are unchanged.

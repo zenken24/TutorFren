@@ -27,6 +27,7 @@ const ICONS = {
   check: <Polyline points="20 6 9 17 4 12" />,
   clock: <><Circle cx={12} cy={12} r={10} /><Polyline points="12 6 12 12 16 14" /></>,
   ban: <><Circle cx={12} cy={12} r={10} /><Line x1={4.93} y1={4.93} x2={19.07} y2={19.07} /></>,
+  volume: <><Path d="M11 5L6 9H2v6h4l5 4z" /><Path d="M15.5 8.5a5 5 0 0 1 0 7" /><Path d="M19 5a10 10 0 0 1 0 14" /></>,
   chevronRight: <Polyline points="9 18 15 12 9 6" />,
   logOut: <><Path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><Polyline points="16 17 21 12 16 7" /><Line x1={21} y1={12} x2={9} y2={12} /></>,
 } as const;

@@ -7,6 +7,7 @@ import { callFn } from "../lib/supabase";
 import { useStudent } from "../lib/session";
 import { currentLang, num } from "../i18n";
 import { asksRemainder, isArithmetic } from "../lib/answerMatch";
+import { ListenButton } from "./ListenButton";
 import { Btn, Card, Chip, errorKey, Field, Loading, Notice, Row, T } from "./ui";
 
 interface Next { concept_id: string; action: string; reason: string; item: { id: string; prompt: string; hint_count: number } | null }
@@ -69,6 +70,7 @@ export function Practice({ conceptId, count, onDone, empty, difficulty }: { conc
       </Row>
       <T variant="small">{t("p.of", { i: num(n), n: num(count) })} · {next.reason}</T>
       <T variant="h" className="text-2xl">{next.item.prompt}</T>
+      <ListenButton text={next.item.prompt} />
       {hints.map((h, i) => <Notice key={i} tone="blue" text={`${t("p.hint")} ${num(i + 1)}: ${h}`} />)}
       {fb ? <Notice tone={fb.tone} text={fb.text} /> : null}
       {fb?.advance ? <Btn title={t("common.next")} onPress={advance} /> : (

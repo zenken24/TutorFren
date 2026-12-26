@@ -1,6 +1,11 @@
 # TutorFren: What to Do Next (step-by-step)
 
-> Status as of 17 Nov 2026: backend + app are built and pass their checks locally (61 function tests, 22 database tests, 36 end-to-end smoke checks, invariants). The app has **never been opened on a phone** and the AI has **never been run with a real Gemini key**. Nothing is committed yet.
+> Status as of 26 Dec 2026: the latest app changes are committed; 105 function tests, 29 database tests and 17 app tests pass. The hosted project is behind (see "Do now"). The parts below were written on 17 Nov, so some steps are already done.
+
+## Do now
+1. Commit and push the documentation updates.
+2. Bring the hosted project up to date: `npx supabase db push`, then `npx supabase functions deploy`. Load the new curriculum content as in Part G1.
+3. Run `npm run smoke` locally and repeat the phone walkthrough in Part C.
 
 Work through the parts in order. Each step says **what you do**, **how**, and **how you know it worked**.
 
@@ -66,8 +71,8 @@ npm run functions:serve
 Back in the first terminal:
 ```bash
 npm run smoke            # expect: 36 passed, 0 failed
-npm run test:functions   # expect: 61 passed
-npm run db:test          # expect: 22 tests, PASS
+npm run test:functions   # expect: 105 passed
+npm run db:test          # expect: 29 tests, PASS
 npm run check:invariants # expect: All invariants hold.
 ```
 

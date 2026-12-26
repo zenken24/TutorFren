@@ -341,5 +341,8 @@
  "lesson.allSteps": "সব ধাপ দেখাও",
  "lesson.explainMore": "অন্যভাবে বুঝিয়ে দাও",
  "lesson.askMore": "এটা আরও সহজ করে একটা ছোট উদাহরণসহ বোঝাও: {{title}}",
- "lesson.gotIt": "বুঝেছি"
+ "lesson.gotIt": "বুঝেছি",
+ "listen.play": "শোনো",
+ "listen.stop": "থামাও",
+ "listen.noVoice": "এই ফোনে এই ভাষার কণ্ঠস্বর নেই। ফোনের Settings-এ Text-to-speech খুঁজে সেটা যোগ করো।"
 }

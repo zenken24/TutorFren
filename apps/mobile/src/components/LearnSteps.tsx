@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { num } from "../i18n";
 import { matchesAnswer } from "../lib/answerMatch";
 import { LessonVisual, type Visual } from "./LessonVisual";
+import { ListenButton } from "./ListenButton";
 import { Btn, Card, Chip, Field, Notice, Row, T } from "./ui";
 
 export interface LearnStep { title: string; text: string; visual?: Visual }
@@ -25,6 +26,7 @@ function ExampleCard({ ex, i }: { ex: LessonContent["examples"][number]; i: numb
     <Card className="border-primary">
       <Chip tone="blue" title={t("lesson.exampleN", { n: num(i + 1) })} />
       <T variant="h">{ex.problem}</T>
+      <ListenButton text={[ex.problem, ...ex.steps.slice(0, shown).map((s, k) => `${num(k + 1)}. ${s.title}. ${s.text}`), ...(all && tried ? [`${t("lesson.answer")}: ${ex.answer}`] : [])].join(". ")} />
       {!tried ? (
         <View className="gap-2">
           <T variant="small">{t("lesson.tryFirstHint")}</T>
@@ -77,6 +79,7 @@ export function LearnSteps({ content, onDone, onAsk }: { content: LessonContent;
           <T variant="h">{page.step.title}</T>
           <T>{page.step.text}</T>
           <LessonVisual v={page.step.visual} />
+          <ListenButton text={`${page.step.title}. ${page.step.text}`} />
           {onAsk ? <Btn kind="ghost" title={t("lesson.explainMore")} onPress={() => onAsk(t("lesson.askMore", { title: page.step.title }))} /> : null}
         </Card>
       ) : page?.kind === "example" ? (

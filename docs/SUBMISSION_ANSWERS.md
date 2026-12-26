@@ -118,7 +118,7 @@ Not applicable. No fine-tuning. Adaptation to Bangla and the NCTB curriculum com
   - 105 function unit tests, including 40+ textbook-reference phrasings in English, Bangla and Banglish, a check that every one of the 486 questions maps to a valid page, and the mistake-diagnosis cases;
   - 29 pgTAP database security tests;
   - 36 end-to-end checks against the running backend;
-  - 13 app tests.
+  - 17 app tests.
 - **Live output checks:** responses scanned for wrong-language characters (zero English letters or digits in Bangla mode) and for leaked final answers.
 - **Model benchmarking:** latency and correctness across four Gemini models before choosing one.
 
@@ -235,7 +235,7 @@ About 100% of the UI code was written by Claude Code from our specs and screen d
 
 
 **Schema design, partitioning, indexes, retention, tiered storage**
-- **Schema:** Supabase Postgres with 7 migrations covering profiles/roles, students, guardian links, versioned consents, devices (composite key: one phone can hold several children), pairing codes (hashed), concepts, practice items, attempts, explanations, concept mastery, exam plans, day-level session events, curriculum chunks (with a 768-dim `vector` column), lesson content cache, audit log and rate limits.
+- **Schema:** Supabase Postgres with 10 migrations covering profiles/roles, students, guardian links, versioned consents, devices (composite key: one phone can hold several children), pairing codes (hashed), concepts, practice items, attempts, explanations, concept mastery, exam plans, day-level session events, curriculum chunks (with a 768-dim `vector` column), lesson content cache, audit log and rate limits.
 - **Access control:** Row-Level Security on every table, deny by default. Practice answers are column-restricted so app users can't read them.
 - **Storage:** textbook page images (WebP) live in a private bucket served via 10-minute signed URLs.
 - **Retention:** `pg_cron` jobs clean up expired pairing codes and old rate-limit windows. Deleting an account cascades to every row.
@@ -263,7 +263,7 @@ Lesson visuals are drawn the same way: dot counters, fraction bars, vertical sum
 [x] Rule Engine / Heuristics (non-AI)
 
 **AI / ML details**
-- No trained models. Gemini 3.1 Flash-Lite (inference only) generates grounded lessons, hints and practice problems and transcribes voice. gemini-embedding-001 (768-dim) handles retrieval over 182 curriculum chunks.
+- No trained models. Gemini 3.1 Flash-Lite (inference only) generates grounded lessons, hints and practice problems and transcribes voice. gemini-embedding-001 (768-dim) handles retrieval over 488 curriculum chunks.
 - Quality is measured with eval sets (safety, explanation judgement, retrieval), automated tests, and live checks for language and answer leakage.
 
 **Non-AI analytics**
@@ -293,7 +293,7 @@ Lesson visuals are drawn the same way: dot counters, fraction bars, vertical sum
 
 ## 8. Outbound: APIs & Distribution
 **Outbound APIs**
-- 15 Supabase Edge Functions (JSON over HTTPS).
+- 16 Supabase Edge Functions (JSON over HTTPS).
 - Every call is authenticated with a Supabase JWT, and the role is checked from the database (not the token).
 - Strict zod validation and per-user rate limits (Postgres fixed-window limiter).
 - Direct table reads go through PostgREST under Row-Level Security.
@@ -329,7 +329,7 @@ Lesson visuals are drawn the same way: dot counters, fraction bars, vertical sum
 - 40+ reference phrasings are tested in three languages.
 - 31 hand-verified questions are flagged `verified`, and the Bangla and English books were cross-checked page by page.
 - AI output is language-validated before saving.
-- 63 unit tests, 27 pgTAP tests and 36 end-to-end checks.
+- 105 unit tests, 29 pgTAP tests and 36 end-to-end checks.
 
 **Privacy & compliance**
 - Guardian consent per feature (learning, voice, guardian view, research), versioned, with child assent.

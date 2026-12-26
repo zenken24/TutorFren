@@ -56,7 +56,7 @@
 | Local development | **Supabase CLI** (Docker) |
 
 **Edge Functions:**
-`student-create` · `consent` · `pairing-create` · `pairing-redeem` · `shared-device-enroll` · `device-revoke` · `transcribe` · `explanation-check` · `tutor-turn` · `exam-planner` · `guardian-summary` · `account-export` · `account-delete`
+`student-create` · `student-update-grade` · `lesson-content` · `textbook-lookup` · `device-revoke` · `consent` · `pairing-create` · `pairing-redeem` · `shared-device-enroll` · `transcribe` · `explanation-check` · `tutor-turn` · `exam-planner` · `guardian-summary` · `account-export` · `account-delete`
 
 ## 3. AI
 
