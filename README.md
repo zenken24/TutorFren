@@ -20,8 +20,8 @@ TutorFren finds what a child doesn't yet understand, teaches it step by step at 
 
 | | |
 |---|---|
-| **Get the APK** | [Download from the build page](https://expo.dev/accounts/zenken/projects/tutorfren/builds/80b94a50-e077-4286-b45a-54922bd9857d) (tap **Install** or **Download** on an Android phone) |
-| **Version** | 1.0.0, preview build of the commit `b7c7722` (all four classes, read-aloud, pictures in every lesson step) |
+| **Get the APK** | [Download from the build page](https://expo.dev/accounts/zenken/projects/tutorfren/builds/ba7f3c0c-39e0-4787-985c-2b8ccff0f895) (tap **Install** or **Download** on an Android phone) |
+| **Version** | 1.0.0, preview build of the commit `e4fda63` (all four classes, read-aloud, pictures in every lesson step, Google sign-in shown when the backend has it on) |
 | **Size** | about 108 MB |
 
 **Install:** open the link on the phone, download the `.apk`, open it, and allow *install unknown apps* for your browser once. The app talks to the hosted Supabase project, so it needs internet.
