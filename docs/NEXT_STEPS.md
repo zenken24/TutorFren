@@ -172,7 +172,7 @@ Commit after each item that passes.
 ### E1. Practice questions for all chapters (most important for the demo)
 Right now only chapters 1 and 5 have practice items.
 ```text
-Read CLAUDE.md and docs/BUILD_PROGRESS.md. Practice items exist only for chapters 1 and 5.
+Read CLAUDE.md and README.md. Practice items exist only for chapters 1 and 5.
 Generate practice items for chapters 2–4 and 6–10 using content/scripts/build-seed.mjs and
 content/textbook/index.json: base them on the book's own exercises for each lesson, tag concept,
 difficulty (1–3), language (bn+en), and source page. Do not invent textbook facts. Use only
