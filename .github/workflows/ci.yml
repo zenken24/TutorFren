@@ -29,6 +29,10 @@ jobs:
       - name: end-to-end smoke test (synthetic data, no Gemini key -> degraded tutor replies)
         run: |
           npm run dev:env && npm run seed:demo
+          # The real textbook page images are not in git. Upload a blank 1x1 image where the lookup check expects a page.
+          mkdir -p content/generated/pages/en content/generated/pages/bn
+          for l in en bn; do echo UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA== | base64 -d > content/generated/pages/$l/p096.webp; done
+          npm run content:upload
           npx supabase functions serve --env-file supabase/functions/.env --no-verify-jwt > /tmp/functions.log 2>&1 &
           sleep 20 && npm run smoke
           ! grep -q "canary-tiger-42" /tmp/functions.log
