@@ -22,6 +22,7 @@ const lang = z.enum(["bn", "en"]);
 const Body = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("next"), language: lang, concept_id: z.string().max(80).optional(), difficulty: z.number().int().min(1).max(3).optional() }),
   z.strictObject({ mode: z.literal("answer"), language: lang, item_id: z.uuid(), answer: z.string().trim().min(1).max(100), hints_used: z.number().int().min(0).max(5) }),
+  z.strictObject({ mode: z.literal("hint"), language: lang, item_id: z.uuid(), hints_used: z.number().int().min(0).max(5) }),
   z.strictObject({
     mode: z.literal("ask"), language: lang, message: z.string().trim().min(1).max(800), concept_id: z.string().max(80).optional(),
     textbook: z.strictObject({ block_id: z.string().max(40), question: z.number().int().min(1).max(30).nullable().optional(), sub: z.string().max(2).nullable().optional() }).optional(),
@@ -92,6 +93,12 @@ serve("tutor-turn", async (req, ctx) => {
       action: decision.action, difficulty: decision.difficulty, reason: b.language === "bn" ? decision.reason_bn : decision.reason_en,
       badge: badge(mastery.get(lesson.concept_id)), item: item ? { id: item.id, prompt: item.prompt, hint_count: (item.hints as string[]).length } : null,
     });
+  }
+
+  if (b.mode === "hint") { // the child asked for a hint before answering: the next one of this item's own hints
+    const { data: item } = await admin.from("items").select("hints").eq("id", b.item_id).maybeSingle();
+    if (!item) throw new HttpError(404, "unknown_item");
+    return json({ hint: pickHint(item.hints as string[], b.hints_used, null, b.language) });
   }
 
   if (b.mode === "answer") {

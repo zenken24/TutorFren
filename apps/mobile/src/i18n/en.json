@@ -328,5 +328,18 @@
  "lesson.checkIntro": "One new question to check. Needed to complete the lesson.",
  "lesson.needBoth": "To complete the lesson, finish both Practice and the Mastery check.",
  "lesson.finishedSub": "Practice and Mastery check are done.",
- "voice.keyboardTip": "Tap the microphone on your keyboard and speak. Check the words, then tap Send."
+ "voice.keyboardTip": "Tap the microphone on your keyboard and speak. Check the words, then tap Send.",
+ "p.showHint": "Show me a hint",
+ "p.noMoreHints": "No more hints. Give it your best try.",
+ "p.keys": "Quick keys",
+ "lesson.tryFirst": "Try it first",
+ "lesson.tryFirstHint": "Work it out in your head or on paper, then type your answer.",
+ "lesson.showHow": "Show me how",
+ "lesson.exRight": "That's right! Now see how it is done, step by step.",
+ "lesson.exWrong": "Not quite. Watch how it is solved, step by step.",
+ "lesson.nextStep": "Show next step",
+ "lesson.allSteps": "Show all steps",
+ "lesson.explainMore": "Explain it another way",
+ "lesson.askMore": "Explain this more simply, with a small example: {{title}}",
+ "lesson.gotIt": "Got it"
 }

@@ -3,15 +3,60 @@ import React, { useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { num } from "../i18n";
+import { matchesAnswer } from "../lib/answerMatch";
 import { LessonVisual, type Visual } from "./LessonVisual";
-import { Btn, Card, Chip, Row, T } from "./ui";
+import { Btn, Card, Chip, Field, Notice, Row, T } from "./ui";
 
 export interface LearnStep { title: string; text: string; visual?: Visual }
 export interface LessonContent { intro: string; steps: LearnStep[]; examples: { problem: string; steps: LearnStep[]; answer: string }[] }
 
 type Page = { kind: "step"; step: LearnStep; i: number } | { kind: "example"; ex: LessonContent["examples"][number]; i: number };
 
-export function LearnSteps({ content, onDone }: { content: LessonContent; onDone: () => void }) {
+// A worked example the child tries first; the steps then open one at a time.
+function ExampleCard({ ex, i }: { ex: LessonContent["examples"][number]; i: number }) {
+  const { t } = useTranslation();
+  const [guess, setGuess] = useState("");
+  const [right, setRight] = useState<boolean | null>(null); // null = not tried yet
+  const [shown, setShown] = useState(0);
+  const tried = right !== null;
+  const check = () => { setRight(matchesAnswer(guess, ex.answer)); setShown(1); };
+  const all = shown >= ex.steps.length;
+  return (
+    <Card className="border-primary">
+      <Chip tone="blue" title={t("lesson.exampleN", { n: num(i + 1) })} />
+      <T variant="h">{ex.problem}</T>
+      {!tried ? (
+        <View className="gap-2">
+          <T variant="small">{t("lesson.tryFirstHint")}</T>
+          <Field label={t("lesson.tryFirst")} value={guess} onChangeText={setGuess} autoCapitalize="none" onSubmitEditing={() => guess.trim() && check()} />
+          <Row className="gap-3">
+            <Btn className="flex-1" title={t("lesson.check.btn")} disabled={!guess.trim()} onPress={check} />
+            <Btn className="flex-1" kind="ghost" title={t("lesson.showHow")} onPress={() => { setRight(false); setShown(1); }} />
+          </Row>
+        </View>
+      ) : (
+        <>
+          {guess.trim() ? <Notice tone={right ? "lime" : "amber"} text={t(right ? "lesson.exRight" : "lesson.exWrong")} /> : null}
+          {ex.steps.slice(0, shown).map((s, k) => (
+            <View key={k} className="gap-2 border-t border-surface-line pt-3">
+              <T className="font-bold">{num(k + 1)}. {s.title}</T>
+              <T>{s.text}</T>
+              <LessonVisual v={s.visual} />
+            </View>
+          ))}
+          {all ? <View className="bg-lime-soft rounded-card p-3"><T className="font-bold text-lime-text">{t("lesson.answer")}: {ex.answer}</T></View> : (
+            <Row className="gap-3">
+              <Btn className="flex-1" kind="soft" title={t("lesson.nextStep")} onPress={() => setShown(shown + 1)} />
+              <Btn className="flex-1" kind="ghost" title={t("lesson.allSteps")} onPress={() => setShown(ex.steps.length)} />
+            </Row>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
+export function LearnSteps({ content, onDone, onAsk }: { content: LessonContent; onDone: () => void; onAsk?: (q: string) => void }) {
   const { t } = useTranslation();
   const pages: Page[] = [
     ...content.steps.map((step, i) => ({ kind: "step" as const, step, i })),
@@ -32,20 +77,10 @@ export function LearnSteps({ content, onDone }: { content: LessonContent; onDone
           <T variant="h">{page.step.title}</T>
           <T>{page.step.text}</T>
           <LessonVisual v={page.step.visual} />
+          {onAsk ? <Btn kind="ghost" title={t("lesson.explainMore")} onPress={() => onAsk(t("lesson.askMore", { title: page.step.title }))} /> : null}
         </Card>
       ) : page?.kind === "example" ? (
-        <Card className="border-primary">
-          <Chip tone="blue" title={t("lesson.exampleN", { n: num(page.i + 1) })} />
-          <T variant="h">{page.ex.problem}</T>
-          {page.ex.steps.map((s, i) => (
-            <View key={i} className="gap-2 border-t border-surface-line pt-3">
-              <T className="font-bold">{num(i + 1)}. {s.title}</T>
-              <T>{s.text}</T>
-              <LessonVisual v={s.visual} />
-            </View>
-          ))}
-          <View className="bg-lime-soft rounded-card p-3"><T className="font-bold text-lime-text">{t("lesson.answer")}: {page.ex.answer}</T></View>
-        </Card>
+        <ExampleCard key={page.i} ex={page.ex} i={page.i} />
       ) : null}
       <Row className="gap-3">
         <Btn className="flex-1" kind="ghost" title={t("common.back")} disabled={p === 0} onPress={() => setP(p - 1)} />

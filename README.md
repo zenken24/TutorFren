@@ -50,9 +50,9 @@ TutorFren finds what a child doesn't yet understand, teaches it step by step at 
    - fraction bars;
    - vertical sums.
 
-   Then **2 worked examples**, each shown step by step with the answer.
+   Then **2 worked examples**. The child **tries each one first**, then the steps open one at a time (**Show next step** / **Show all steps**) and the answer appears at the end. Every step also has **Explain it another way**, which sends the step to the tutor chat.
 2. **Try an easy one:** a single easy problem, with hints.
-3. **Practice:** 3 adaptive problems. *Required.*
+3. **Practice:** 3 adaptive problems. *Required.* Made easy to do: the keyboard opens by itself (number keyboard for sums, with quick keys for `r`, `/` and `.`), Enter checks, a **Show me a hint** button gives a hint whenever the child asks, and dots show progress.
 4. **Mastery check:** one harder new problem. *Required.* The lesson is complete only after both Practice and the Mastery check.
 
 Lesson content is generated **once per lesson and language** from that lesson's textbook pages, saved, and reused instantly after that. Generating it also creates the lesson's practice problems. Answers are checked on the server, with hints before the answer is revealed.
@@ -342,7 +342,7 @@ Use `-c` (clear cache) after changing any `.env` file or the colour/theme config
 | Function unit tests: textbook resolver (40+ phrasings, every question maps to a valid page), redaction, mastery rules, mistake diagnosis and hints, exam planner, language guard | `npm run test:functions` | **105 / 105 pass** |
 | Database access tests (pgTAP): child isolation, guardian limits, consent, hidden answers, sign-up roles | `npx supabase test db` | **29 / 29 pass** |
 | End-to-end against the running backend: roles, consent, pairing, shared phones, lookup, tutor, planner, summary, export, delete | `npm run smoke` | **36 / 36 pass** |
-| App tests: client separation, translation completeness, crash-report scrubbing, voice-file deletion | `npm run test:mobile` | **13 / 13 pass** |
+| App tests: client separation, translation completeness, crash-report scrubbing, voice-file deletion, worked-example answer check | `npm run test:mobile` | **17 / 17 pass** |
 | Typecheck (functions + app) | `npm run typecheck` | clean |
 | Lint | `npm run lint` | 0 errors |
 | Security invariants: RLS on every table, no audio storage, no keys in the app, Gemini only through `llm.ts` | `bash scripts/check-invariants.sh` | pass |

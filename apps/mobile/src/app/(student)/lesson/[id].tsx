@@ -73,7 +73,7 @@ function LessonFlow({ id }: { id: string }) {
       ) : step === "learn" ? (
         <>
           {content.isLoading ? <Card><Loading /><T variant="small" className="text-center">{t("lesson.preparing")}</T></Card>
-          : content.data ? <LearnSteps content={content.data} onDone={() => finish("learn")} />
+          : content.data ? <LearnSteps content={content.data} onDone={() => finish("learn")} onAsk={openAsk} />
           : (
             <>
               <Notice text={t("lesson.contentError")} />

@@ -6,7 +6,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { callFn } from "../lib/supabase";
 import { useStudent } from "../lib/session";
 import { currentLang, num } from "../i18n";
-import { Btn, Card, errorKey, Field, Loading, Notice, T } from "./ui";
+import { asksRemainder, isArithmetic } from "../lib/answerMatch";
+import { Btn, Card, Chip, errorKey, Field, Loading, Notice, Row, T } from "./ui";
 
 interface Next { concept_id: string; action: string; reason: string; item: { id: string; prompt: string; hint_count: number } | null }
 export function Practice({ conceptId, count, onDone, empty, difficulty }: { conceptId: string; count: number; onDone: () => void; empty?: React.ReactNode; difficulty?: 1 | 2 | 3 }) {
@@ -44,21 +45,38 @@ export function Practice({ conceptId, count, onDone, empty, difficulty }: { conc
     } catch (e) { setErr(t(errorKey(e))); }
     setBusy(false);
   };
+  const askHint = async () => {
+    if (!next?.item) return;
+    setBusy(true);
+    try {
+      const r = await callFn<{ hint: string | null }>(client, "tutor-turn", { mode: "hint", language: currentLang(), item_id: next.item.id, hints_used: hints.length });
+      if (r.hint) setHints((h) => [...h, r.hint!]);
+    } catch (e) { setErr(t(errorKey(e))); }
+    setBusy(false);
+  };
   const advance = () => { if (n >= count) onDone(); else { setN(n + 1); load(); } };
 
   if (loading) return <Loading />;
   if (err) return <Card><Notice text={err} /><Btn kind="soft" title={t("common.retry")} onPress={load} /></Card>;
   if (!next?.item) return <Card>{empty ?? <T>{t("p.none")}</T>}<Btn title={t("common.continue")} onPress={onDone} /></Card>;
+  const arithmetic = isArithmetic(next.item.prompt);
+  const keys = [...(asksRemainder(next.item.prompt) ? ["r"] : []), "/", "."];
+  const hintsLeft = hints.length < next.item.hint_count;
   return (
     <Card>
+      <Row className="justify-center gap-1.5">
+        {Array.from({ length: count }, (_, i) => <View key={i} className={`h-2 rounded-full ${i + 1 === n ? "w-6 bg-primary" : i + 1 < n ? "w-2 bg-good" : "w-2 bg-surface-line"}`} />)}
+      </Row>
       <T variant="small">{t("p.of", { i: num(n), n: num(count) })} · {next.reason}</T>
-      <T variant="h" className="text-xl">{next.item.prompt}</T>
+      <T variant="h" className="text-2xl">{next.item.prompt}</T>
       {hints.map((h, i) => <Notice key={i} tone="blue" text={`${t("p.hint")} ${num(i + 1)}: ${h}`} />)}
       {fb ? <Notice tone={fb.tone} text={fb.text} /> : null}
       {fb?.advance ? <Btn title={t("common.next")} onPress={advance} /> : (
-        <View className="gap-2">
-          <Field label={t("p.answer")} value={answer} onChangeText={setAnswer} keyboardType="default" autoCapitalize="none" onSubmitEditing={submit} />
+        <View className="gap-3">
+          <Field key={next.item.id} label={t("p.answer")} value={answer} onChangeText={setAnswer} autoFocus keyboardType={arithmetic ? "numbers-and-punctuation" : "default"} autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={submit} className="text-2xl" />
+          {arithmetic ? <Row className="gap-2"><T variant="small">{t("p.keys")}</T>{keys.map((k) => <Chip key={k} tone="plain" title={k} onPress={() => setAnswer((a) => a + (k === "r" ? " r " : k))} />)}</Row> : null}
           <Btn title={t("lesson.check.btn")} onPress={submit} loading={busy} disabled={!answer.trim()} />
+          {hintsLeft ? <Btn kind="soft" title={t("p.showHint")} onPress={askHint} disabled={busy} /> : <T variant="small">{t("p.noMoreHints")}</T>}
         </View>
       )}
     </Card>
