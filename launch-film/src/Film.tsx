@@ -15,10 +15,10 @@ export const FPS = 30, TOTAL = 1800;
 const beat = (n: number) => Math.round((0.04 + (n * 60) / 122) * FPS);
 const span = (a: number, b: number) => ({from: a === 0 ? 0 : beat(a), duration: (b >= 122 ? TOTAL : beat(b)) - (a === 0 ? 0 : beat(a))});
 export const SHOTS = {
-  open: span(0, 13), card1: span(13, 17), family: span(17, 28), card2: span(28, 31),
-  today: span(31, 38), learn: span(38, 50), practise: span(50, 58), answers: span(58, 71), ask: span(71, 82),
-  more: span(82, 90), bangla: span(90, 96), card3: span(96, 99), guardian: span(99, 109),
-  safety: span(109, 113), outro: span(113, 122),
+  open: span(0, 11), card1: span(11, 14), family: span(14, 21), today: span(21, 27),
+  learn: span(27, 36), verdict: span(36, 44), answers: span(44, 56), ask: span(56, 66),
+  more: span(66, 72), bangla: span(72, 77), card3: span(77, 80), add: span(80, 90),
+  progress: span(90, 98), controls: span(98, 109), safety: span(109, 113), outro: span(113, 122),
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -182,7 +182,7 @@ const Family: React.FC<{d: number}> = ({d}) => {
           );
         })}
         <div style={{position: 'absolute', zIndex: 9}}>
-          <Loupe src="13_pair_tall" x={37} y={569} w={323} h={116} scale={1.9} left={1246} top={520} at={100} rot={-3} />
+          <Loupe src="13_pair_tall" x={37} y={569} w={323} h={116} scale={1.9} left={1246} top={520} at={60} rot={-3} />
         </div>
         <Kicker at={70} style={{position: 'absolute', top: 1006, width: 1920, justifyContent: 'center'}}>Classes 3 · 4 · 5 · 6 — optional child PIN — several children, one phone</Kicker>
       </AbsoluteFill>
@@ -192,35 +192,65 @@ const Family: React.FC<{d: number}> = ({d}) => {
 
 const Today: React.FC<{d: number}> = ({d}) => (
   <Paper duration={d}>
-    <Side step="Run-through 01 · Today" title="One clear *next step.*" points={[[20, 'Chosen from what the child has got wrong'], [34, 'With the reason, in plain words'], [48, 'Exam countdown and a weekly ring']]} />
+    <Side step="Run-through 01 · Today" title="One clear *next step.*" points={[[14, 'Chosen from what the child has got wrong'], [26, 'With the reason, in plain words'], [38, 'Exam countdown and a weekly ring']]} />
     <Stage duration={d}>
       <Phone w={430} screens={[{src: '14_today', at: 0}]} taps={[{at: d - 20, x: 195, y: 334}]} style={{left: 1180, top: 60}} />
-      <Loupe src="14_today" x={16} y={119} w={358} h={258} scale={1.5} left={830} top={620} at={40} rot={-2} />
+      <Loupe src="14_today" x={16} y={119} w={358} h={258} scale={1.5} left={830} top={620} at={28} rot={-2} />
     </Stage>
   </Paper>
 );
 
 const Learn: React.FC<{d: number}> = ({d}) => (
   <Paper duration={d}>
-    <Side step="Run-through 02 · Learn" title="Small steps, with a *picture* in every one." points={[[18, 'Objects, number lines, fractions, sums'], [54, 'Listen reads any step aloud'], [90, 'Try the worked example first'], [126, 'The real textbook page, right there']]} />
+    <Side step="Run-through 02 · Learn" title="Small steps, with a *picture* in every one." points={[[14, 'Objects, number lines, fractions, sums'], [34, 'Listen reads any step aloud'], [56, 'Try the worked example first'], [80, 'The real textbook page, right there']]} />
     <Stage duration={d}>
       <Phone w={430} style={{left: 1230, top: 60}}
-        screens={[{src: '15_learn1', at: 0}, {src: '16_learn2', at: 50}, {src: '17_learn3', at: 76}, {src: '20_example_steps_tall', at: 104, scroll: [118, 170, 640]}]}
-        taps={[{at: 46, x: 295, y: 790}, {at: 72, x: 295, y: 570}, {at: 100, x: 295, y: 570}]} />
-      <Loupe src="15_learn1" x={33} y={461} w={324} h={154} scale={1.75} left={770} top={720} at={16} until={100} rot={-2} />
-      <Loupe src="20_example_steps_tall" x={33} y={440} w={324} h={360} scale={1.2} left={850} top={590} at={122} rot={-2} />
+        screens={[{src: '15_learn1', at: 0}, {src: '16_learn2', at: 36}, {src: '17_learn3', at: 52}, {src: '20_example_steps_tall', at: 70, scroll: [82, 122, 640]}]}
+        taps={[{at: 32, x: 295, y: 790}, {at: 48, x: 295, y: 570}, {at: 66, x: 295, y: 570}]} />
+      <Loupe src="15_learn1" x={33} y={461} w={324} h={154} scale={1.75} left={770} top={720} at={12} until={68} rot={-2} />
+      <Loupe src="20_example_steps_tall" x={33} y={440} w={324} h={360} scale={1.2} left={850} top={590} at={86} rot={-2} />
     </Stage>
   </Paper>
 );
 
-const Practise: React.FC<{d: number}> = ({d}) => (
+/** The app's four verdicts, lit as the captured answer earns them. */
+const Meter: React.FC<{steps: [number, number][]; style?: React.CSSProperties}> = ({steps, style}) => {
+  const f = useCurrentFrame();
+  const rows: [string, number, string][] = [
+    ['Not yet. Try again.', 0.08, '#8d8a84'], ['Part of your answer is right.', 0.5, '#c9820a'],
+    ['Very close.', 0.85, '#ae6700'], ['Yes, that’s right!', 1, '#4f7a12'],
+  ];
+  const now = steps.filter(([at]) => f >= at).pop();
+  return (
+    <div style={{marginTop: 42, ...style}}>
+      {rows.map(([label, fill, colour], i) => {
+        const on = now?.[1] === i, since = on ? now![0] : 0;
+        const t = on ? tween(f, since, since + 14) : 0;
+        return (
+          <div key={label} style={{padding: '14px 22px', marginBottom: 12, borderRadius: 14, background: on ? '#fff' : 'transparent', border: `2px solid ${on ? colour : 'rgba(19,17,15,.12)'}`, transform: `translateX(${t * 16}px)`, boxShadow: on ? '0 12px 26px rgba(40,30,20,.14)' : 'none'}}>
+            <div style={{fontFamily: MONO, fontSize: 25, color: on ? INK : '#9b988f', fontWeight: on ? 700 : 400}}>{label}</div>
+            <div style={{height: 9, marginTop: 10, borderRadius: 5, background: 'rgba(19,17,15,.08)'}}>
+              <div style={{height: 9, borderRadius: 5, width: `${(on ? fill * t : 0) * 100}%`, background: colour}} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const Verdict: React.FC<{d: number}> = ({d}) => (
   <Paper duration={d}>
-    <Side step="Run-through 03 · Try, practise, show" title="It knows *how* wrong a wrong answer is." points={[[18, 'Misplaced point? “Very close.”'], [46, 'The hint fits the mistake'], [82, '3 practice + 1 mastery check']]} />
+    <div style={{position: 'absolute', left: 120, top: 110, width: 720}}>
+      <Kicker>Run-through 03 · How right is it?</Kicker>
+      <Headline text="Not just wrong. *How* wrong." size={76} style={{marginTop: 24}} />
+      <Meter steps={[[20, 1], [52, 2], [84, 3]]} />
+      <Kicker at={30} style={{marginTop: 22, fontSize: 20, letterSpacing: '0.08em'}}>79987 × 42749 · one question, three tries</Kicker>
+    </div>
     <Stage duration={d}>
       <Phone w={430} style={{left: 1230, top: 60}}
-        screens={[{src: '21_try', at: 0}, {src: '22_try_typed', at: 14}, {src: '23_try_almost', at: 34}, {src: '25_practice', at: 80}, {src: '27_check', at: 98}]}
-        taps={[{at: 28, x: 195, y: 613}]} />
-      <Loupe src="23_try_almost" x={33} y={413} w={324} h={156} scale={1.9} left={730} top={700} at={40} until={84} rot={-2} />
+        screens={[{src: '80_v_q', at: 0}, {src: '81_partial_tall', at: 20}, {src: '82_almost_tall', at: 52}, {src: '83_right_tall', at: 84}]}
+        taps={[{at: 16, x: 195, y: 735}, {at: 48, x: 195, y: 735}, {at: 80, x: 195, y: 813}]} />
     </Stage>
   </Paper>
 );
@@ -228,7 +258,7 @@ const Practise: React.FC<{d: number}> = ({d}) => (
 /** Wrong, wrong again, then the right idea written in words: all three verdicts are the app's own. */
 const Answers: React.FC<{d: number}> = ({d}) => (
   <Paper duration={d}>
-    <Side step="Run-through 04 · Wrong, then right" title="Stuck? *Hints.* Right idea? *Accepted.*" points={[[30, 'Wrong: a hint, not the answer'], [68, 'Wrong again: a bigger hint'], [108, 'Then answered in plain words'], [142, 'Same meaning counts as correct']]} />
+    <Side step="Run-through 04 · Stuck, then solved" title="Stuck? *Hints.* Right idea? *Accepted.*" points={[[30, 'Wrong: a hint, not the answer'], [68, 'Wrong again: a bigger hint'], [108, 'Then answered in plain words'], [142, 'Same meaning counts as correct']]} />
     <Stage duration={d}>
       <Phone w={430} style={{left: 1230, top: 60}}
         screens={[{src: '51_wrong_typed', at: 0}, {src: '52_hint1_tall', at: 28}, {src: '53_hint2_tall', at: 66}, {src: '54_words_typed_tall', at: 104}, {src: '55_words_ok_tall', at: 138}]}
@@ -243,13 +273,13 @@ const Answers: React.FC<{d: number}> = ({d}) => (
 
 const Ask: React.FC<{d: number}> = ({d}) => (
   <Paper duration={d}>
-    <Side step="Run-through 05 · Ask" title="Name a question. It opens that *exact* page." points={[[20, '“Exercise 5 Ques 3 can’t do it”'], [52, 'Bangla, English or Banglish'], [86, 'A first-step hint, never the answer'], [118, 'Speak with the keyboard mic']]} />
+    <Side step="Run-through 05 · Ask" title="Name a question. It opens that *exact* page." points={[[14, '“Exercise 5 Ques 3 can’t do it”'], [38, 'Bangla, English or Banglish'], [66, 'A first-step hint, never the answer'], [90, 'Speak with the keyboard mic']]} />
     <Stage duration={d}>
       <Phone w={430} style={{left: 1230, top: 60}}
-        screens={[{src: '30_ask_typed', at: 0}, {src: '31_ask_tall', at: 36, scroll: [70, 130, 270]}]}
-        taps={[{at: 30, x: 346, y: 707}]} />
-      <Loupe src="31_ask_tall" x={40} y={396} w={325} h={320} scale={1.45} left={790} top={560} at={56} until={108} rot={-2} />
-      <Loupe src="31_ask_tall" x={17} y={788} w={362} h={162} scale={1.75} left={730} top={700} at={112} rot={-2} />
+        screens={[{src: '30_ask_typed', at: 0}, {src: '31_ask_tall', at: 30, scroll: [55, 105, 270]}]}
+        taps={[{at: 24, x: 346, y: 707}]} />
+      <Loupe src="31_ask_tall" x={40} y={396} w={325} h={320} scale={1.45} left={790} top={560} at={44} until={92} rot={-2} />
+      <Loupe src="31_ask_tall" x={17} y={788} w={362} h={162} scale={1.75} left={730} top={700} at={94} rot={-2} />
     </Stage>
   </Paper>
 );
@@ -257,9 +287,9 @@ const Ask: React.FC<{d: number}> = ({d}) => (
 const More: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const phones: {title: string; sub: string; screens: Screen[]}[] = [
-    {title: 'Chapters', sub: 'Mastery per chapter and lesson', screens: [{src: '28_chapters', at: 0}, {src: '29_chapter', at: 62}]},
-    {title: 'Exam planner', sub: 'Workbook + day-by-day routine', screens: [{src: '32_exams_tall', at: 0, scroll: [30, 100, 956]}]},
-    {title: 'Me', sub: 'Strengths and what to practise', screens: [{src: '33_me_tall', at: 0, scroll: [40, 105, 420]}]},
+    {title: 'Chapters', sub: 'Mastery per chapter and lesson', screens: [{src: '28_chapters', at: 0}, {src: '29_chapter', at: 46}]},
+    {title: 'Exam planner', sub: 'Workbook + day-by-day routine', screens: [{src: '32_exams_tall', at: 0, scroll: [22, 74, 956]}]},
+    {title: 'Me', sub: 'Strengths and what to practise', screens: [{src: '33_me_tall', at: 0, scroll: [28, 78, 420]}]},
   ];
   return (
     <Paper duration={d}>
@@ -296,15 +326,39 @@ const Bangla: React.FC<{d: number}> = ({d}) => {
   );
 };
 
-const Guardian: React.FC<{d: number}> = ({d}) => (
+const AddChild: React.FC<{d: number}> = ({d}) => (
   <Paper duration={d}>
-    <Side step="Guardian mode · locked" title="Progress at a *glance.*" points={[[14, 'Fingerprint or PIN, auto-locks'], [30, 'Activity map, topic pie, chapter bars'], [66, 'Children, devices, consent, password'], [90, 'Export or delete data any time']]} />
+    <Side step="Guardian 01 · Add a child" title="Add a child, *step by step.*" points={[[14, 'Nickname only, not a full name'], [40, 'Class, language and which phone'], [80, 'Consent for each permission'], [112, 'The child agrees too']]} />
     <Stage duration={d}>
       <Phone w={430} style={{left: 1230, top: 60}}
-        screens={[{src: '04_lock', at: 0}, {src: '05_dash_tall', at: 24, scroll: [34, 86, 920]}, {src: '06_menu', at: 90}, {src: '10_consent', at: 104}, {src: '09_devices', at: 116}, {src: '11_settings', at: 128}, {src: '12_delete', at: 138}]}
-        taps={[{at: 20, x: 195, y: 253}]} />
-      <Loupe src="05_dash_tall" x={16} y={254} w={359} h={296} scale={1.4} left={760} top={620} at={28} until={56} rot={-2} />
-      <Loupe src="05_dash_tall" x={16} y={744} w={359} h={374} scale={1.2} left={800} top={600} at={58} until={94} rot={-2} />
+        screens={[{src: '07_children', at: 0}, {src: '60_add_filled_tall', at: 20, scroll: [36, 68, 456]}, {src: '62_consent_assent_tall', at: 78, scroll: [86, 120, 656]}, {src: '63_after_agree', at: 128}]}
+        taps={[{at: 15, x: 195, y: 706}]} />
+      <Loupe src="60_add_filled_tall" x={16} y={117} w={358} h={178} scale={1.5} left={790} top={700} at={30} until={76} rot={-2} />
+    </Stage>
+  </Paper>
+);
+
+const Progress: React.FC<{d: number}> = ({d}) => (
+  <Paper duration={d}>
+    <Side step="Guardian 02 · Their progress" title="See how they are *doing.*" points={[[12, 'Which days they learned'], [34, 'Mastered, in progress, not started'], [56, 'What needs practice, by chapter'], [86, 'One tap to switch child']]} />
+    <Stage duration={d}>
+      <Phone w={430} style={{left: 1230, top: 60}}
+        screens={[{src: '05_dash_tall', at: 0, scroll: [30, 76, 920]}, {src: '68_dash_nusrat', at: 86}]} />
+      <Loupe src="05_dash_tall" x={16} y={254} w={359} h={296} scale={1.4} left={780} top={640} at={8} until={44} rot={-2} />
+      <Loupe src="05_dash_tall" x={16} y={744} w={359} h={374} scale={1.15} left={820} top={610} at={46} until={86} rot={-2} />
+    </Stage>
+  </Paper>
+);
+
+const Controls: React.FC<{d: number}> = ({d}) => (
+  <Paper duration={d}>
+    <Side step="Guardian 03 · Their controls" title="And the grown-up stays in *control.*" points={[[14, 'Switch permissions on or off'], [72, 'Password again for risky changes'], [100, 'Change class, set a child PIN'], [126, 'Revoke a phone, export or delete']]} />
+    <Stage duration={d}>
+      <Phone w={430} style={{left: 1230, top: 60}}
+        screens={[{src: '64_ctrl_a', at: 0}, {src: '64_ctrl_b', at: 18}, {src: '66_ctrl_view_off', at: 36}, {src: '67_dash_view_off', at: 52}, {src: '65_ctrl_voice_on', at: 74}, {src: '70_class_saved', at: 98}, {src: '72_pin', at: 114}, {src: '11_settings', at: 132}, {src: '73_delete', at: 146}]}
+        taps={[{at: 16, x: 334, y: 430}, {at: 34, x: 334, y: 668}]} />
+      <Loupe src="64_ctrl_b" x={24} y={398} w={342} h={50} scale={1.9} left={730} top={820} at={20} until={50} rot={-2} />
+      <Loupe src="67_dash_view_off" x={16} y={300} w={358} h={136} scale={1.6} left={760} top={790} at={56} until={76} rot={-2} />
     </Stage>
   </Paper>
 );
@@ -368,17 +422,18 @@ const WHOOSH = '789840', SWISH = '877976', SWOOSH = '585257', POPS = '878253', C
 export const SFX: [number, string, number, number?][] = [
   [14, IMPACT, 0.28, 50], [84, WHOOSH, 0.5],
   [S.card1.from, SWOOSH, 0.45],
-  [S.family.from + 12, SWISH, 0.45], [S.family.from + 27, SWISH, 0.4], [S.family.from + 38, SWISH, 0.36], [S.family.from + 47, SWISH, 0.32], [S.family.from + 54, SWISH, 0.3], [S.family.from + 100, POPS, 0.8],
-  [S.card2.from, SWOOSH, 0.45],
-  [S.today.from, WHOOSH, 0.4], [S.today.from + 40, POPS, 0.7], [S.today.from + S.today.duration - 20, CLICK, 0.45],
-  [S.learn.from, WHOOSH, 0.35], [S.learn.from + 46, CLICK, 0.4], [S.learn.from + 72, CLICK, 0.4], [S.learn.from + 100, CLICK, 0.4], [S.learn.from + 122, POPS, 0.7],
-  [S.practise.from, SWISH, 0.4], [S.practise.from + 28, CLICK, 0.45], [S.practise.from + 40, POPS, 0.8],
+  [S.family.from + 12, SWISH, 0.45], [S.family.from + 27, SWISH, 0.4], [S.family.from + 38, SWISH, 0.36], [S.family.from + 47, SWISH, 0.32], [S.family.from + 54, SWISH, 0.3], [S.family.from + 60, POPS, 0.8],
+  [S.today.from, WHOOSH, 0.4], [S.today.from + 28, POPS, 0.7], [S.today.from + S.today.duration - 20, CLICK, 0.45],
+  [S.learn.from, WHOOSH, 0.35], [S.learn.from + 32, CLICK, 0.4], [S.learn.from + 48, CLICK, 0.4], [S.learn.from + 66, CLICK, 0.4], [S.learn.from + 86, POPS, 0.7],
+  [S.verdict.from, SWISH, 0.4], [S.verdict.from + 16, CLICK, 0.45], [S.verdict.from + 20, POPS, 0.7], [S.verdict.from + 48, CLICK, 0.45], [S.verdict.from + 52, POPS, 0.8], [S.verdict.from + 80, CLICK, 0.45], [S.verdict.from + 84, CHIME, 0.55],
   [S.answers.from, SWISH, 0.4], [S.answers.from + 24, CLICK, 0.45], [S.answers.from + 34, POPS, 0.7], [S.answers.from + 62, CLICK, 0.45], [S.answers.from + 70, POPS, 0.7], [S.answers.from + 134, CLICK, 0.45], [S.answers.from + 140, CHIME, 0.6],
-  [S.ask.from, WHOOSH, 0.35], [S.ask.from + 30, CLICK, 0.45], [S.ask.from + 56, POPS, 0.75], [S.ask.from + 112, POPS, 0.75],
+  [S.ask.from, WHOOSH, 0.35], [S.ask.from + 24, CLICK, 0.45], [S.ask.from + 44, POPS, 0.75], [S.ask.from + 94, POPS, 0.75],
   [S.more.from + 6, SWISH, 0.45], [S.more.from + 14, SWISH, 0.38], [S.more.from + 22, SWISH, 0.32],
   [S.bangla.from, WHOOSH, 0.35],
   [S.card3.from, SWOOSH, 0.45],
-  [S.guardian.from + 20, CLICK, 0.45], [S.guardian.from + 28, POPS, 0.6], [S.guardian.from + 58, POPS, 0.6], [S.guardian.from + 90, SWOOSH, 0.3],
+  [S.add.from + 15, CLICK, 0.45], [S.add.from + 30, POPS, 0.6], [S.add.from + 78, SWISH, 0.3], [S.add.from + 128, CHIME, 0.4],
+  [S.progress.from, WHOOSH, 0.3], [S.progress.from + 8, POPS, 0.6], [S.progress.from + 46, POPS, 0.6], [S.progress.from + 86, CLICK, 0.45],
+  [S.controls.from, SWISH, 0.3], [S.controls.from + 16, CLICK, 0.45], [S.controls.from + 34, CLICK, 0.45], [S.controls.from + 56, POPS, 0.6], [S.controls.from + 74, SWOOSH, 0.3], [S.controls.from + 146, CLICK, 0.4],
   [S.safety.from + 3, CLICK, 0.4], [S.safety.from + 9, CLICK, 0.38], [S.safety.from + 15, CLICK, 0.36], [S.safety.from + 21, CLICK, 0.34],
   [S.outro.from - 68, RISER, 0.3, 90], [S.outro.from + 24, IMPACT, 0.5], [S.outro.from + 40, CHIME, 0.35],
 ];
@@ -392,21 +447,22 @@ export const Film: React.FC<{bgm: boolean}> = ({bgm}) => (
       </Sequence>
     ))}
     <Sequence {...at(S.open)}><Open d={S.open.duration} /></Sequence>
-    <Sequence {...at(S.card1)}>{card(S.card1.duration, 'It finds what a child *doesn’t* yet understand.')}</Sequence>
+    <Sequence {...at(S.card1)}>{card(S.card1.duration, 'It finds what a child *doesn’t* understand.')}</Sequence>
     <Sequence {...at(S.family)}><Family d={S.family.duration} /></Sequence>
-    <Sequence {...at(S.card2)}>{card(S.card2.duration, 'A run-through, *start* to finish.')}</Sequence>
     <Sequence {...at(S.today)}><Today d={S.today.duration} /></Sequence>
     <Sequence {...at(S.learn)}><Learn d={S.learn.duration} /></Sequence>
-    <Sequence {...at(S.practise)}><Practise d={S.practise.duration} /></Sequence>
+    <Sequence {...at(S.verdict)}><Verdict d={S.verdict.duration} /></Sequence>
     <Sequence {...at(S.answers)}><Answers d={S.answers.duration} /></Sequence>
     <Sequence {...at(S.ask)}><Ask d={S.ask.duration} /></Sequence>
     <Sequence {...at(S.more)}><More d={S.more.duration} /></Sequence>
     <Sequence {...at(S.bangla)}><Bangla d={S.bangla.duration} /></Sequence>
     <Sequence {...at(S.card3)}>{card(S.card3.duration, 'Guardians see progress, *not* conversations.')}</Sequence>
-    <Sequence {...at(S.guardian)}><Guardian d={S.guardian.duration} /></Sequence>
+    <Sequence {...at(S.add)}><AddChild d={S.add.duration} /></Sequence>
+    <Sequence {...at(S.progress)}><Progress d={S.progress.duration} /></Sequence>
+    <Sequence {...at(S.controls)}><Controls d={S.controls.duration} /></Sequence>
     <Sequence {...at(S.safety)}><Safety d={S.safety.duration} /></Sequence>
     <Sequence {...at(S.outro)}><Outro d={S.outro.duration} /></Sequence>
-    {[S.family, S.today, S.more, S.guardian].map((s) => (
+    {[S.family, S.today, S.more, S.add].map((s) => (
       <Sequence key={s.from} from={s.from - 5} durationInFrames={10}><FlashCut /></Sequence>
     ))}
   </AbsoluteFill>
