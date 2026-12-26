@@ -5,6 +5,12 @@ const url = Deno.env.get("SUPABASE_URL")!, anon = Deno.env.get("SUPABASE_ANON_KE
 let pass = 0, fail = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => { ok ? pass++ : fail++; console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : "  " + JSON.stringify(info).slice(0, 300)}`); };
 async function call(fn: string, token: string | null, body: unknown) {
+  const t0 = performance.now();
+  const out = await call1(fn, token, body);
+  if (Deno.env.get("SMOKE_TIMING")) console.log(`     [${Math.round(performance.now() - t0)} ms] ${fn}`); // SMOKE_TIMING=1 shows how long each call took
+  return out;
+}
+async function call1(fn: string, token: string | null, body: unknown) {
   const r = await fetch(`${url}/functions/v1/${fn}`, { method: "POST", headers: { "content-type": "application/json", apikey: anon, ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
   return { status: r.status, data: await r.json().catch(() => null) };
 }
