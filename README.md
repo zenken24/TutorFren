@@ -53,7 +53,7 @@ TutorFren finds what a child doesn't yet understand, teaches it step by step at 
    Then **2 worked examples**. The child **tries each one first**, then the steps open one at a time (**Show next step** / **Show all steps**) and the answer appears at the end. Every step also has **Explain it another way**, which sends the step to the tutor chat.
 2. **Try an easy one:** a single easy problem, with hints.
 3. **Practice:** 3 adaptive problems. *Required.* Made easy to do: the keyboard opens by itself (number keyboard for sums, with quick keys for `r`, `/` and `.`), Enter checks, a **Show me a hint** button gives a hint whenever the child asks, and dots show progress.
-4. **Mastery check:** one harder new problem. *Required.* The lesson is complete only after both Practice and the Mastery check.
+4. **Show what you know** (the mastery check): one harder new problem. *Required.* The lesson is complete only after both Practice and this step.
 
 Lesson content is generated **once per lesson and language** from that lesson's textbook pages, saved, and reused instantly after that. Generating it also creates the lesson's practice problems. Answers are checked on the server, with hints before the answer is revealed.
 
@@ -176,7 +176,7 @@ The security rules for contributors are in `CLAUDE.md`. The full design is in `d
 | Job | Behaviour |
 |---|---|
 | Tutor (Ask tab) | Grounded in the child's textbook pages. **Never gives the final answer**: gives the first step and asks the child to do it. At most 3 plain sentences. Says it isn't sure and suggests asking the teacher when the book doesn't cover the question |
-| Lessons | Step-by-step explanation with pictures and 2 worked examples, from that lesson's pages. Generated once per language and cached |
+| Lessons | Step-by-step explanation with pictures and 2 worked examples, from that lesson's pages. Written at a young child's reading level (short sentences, everyday objects like mangoes and taka, maths words explained). Generated once per language and cached |
 | Practice | Problems at the right difficulty (easy for "Try", harder for the mastery check). Wrong answers are diagnosed in code: the band (almost / partial / wrong) sets the feedback and the mastery change, and the mistake picks the first hint. Hints before answers |
 | Voice | Speech → text in about 2 seconds. The child sees and can edit the text before sending |
 | Textbook lookup | Deterministic parser first; AI only as a fallback for unusual phrasing |
@@ -327,7 +327,7 @@ Use `-c` (clear cache) after changing any `.env` file or the colour/theme config
 2. On **"Who's using TutorFren?"**, tap **Guardian** to open the dashboard: Rafi's heatmap, pie chart, chapter bars and practice topics. Open **☰** to see Devices, Consent, Settings, Change password and Delete account.
 3. Tap **"Open Rafi's learning"**. The phone is set up for Rafi and switches to student mode.
 4. **Today:** see the next step and its reason, then tap **Start**.
-5. **Lesson:** step through **Learn** with Back/Next (pictures and 2 worked examples), then **Try an easy one**, **Practice** and the **Mastery check**.
+5. **Lesson:** step through **Learn** with Back/Next (pictures and 2 worked examples), then **Try an easy one**, **Practice** and **Show what you know**.
 6. **Ask:** type `Exercise 5 Ques 3 can't do it`. The textbook page opens (pinch to zoom, switch book language), and the tutor gives the first step as a hint. Tap the **mic** to ask by voice.
 7. **Language:** tap **EN / বাং** in the header. Everything switches, including lessons and tutor replies.
 8. **Exams:** plan an exam to get a workbook and a day-by-day routine.

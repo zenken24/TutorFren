@@ -55,6 +55,10 @@ Use ONLY the TEXTBOOK PAGES given; do not invent facts or methods that are not t
 - Write EVERYTHING (titles, text, examples, problems, answers, hints, visual lines) in the requested language only.
   Bangla: Bangla script and Bangla digits (০-৯), simple words a child of this class uses, no English words or Latin letters.
   The textbook pages are in English: translate them, never copy English text into Bangla content. English: English only.
+- KID LEVEL (very important): write for a child who has just learned to read. Use words a 7-8 year old knows, sentences of at most 10 words,
+  one idea per step. Start from something familiar (mangoes, marbles, taka, sweets, a school bag), then move to numbers. If you must use a
+  maths word (numerator, remainder), say what it means in plain words the first time. Speak to the child as "you". No long explanations.
+  Hints must be tiny nudges ("Start with the ones."), not rules. Worked examples show each small move on its own line.
 - Plain style: no exclamation marks, no emoji, no filler.`;
 
 type Problem = { prompt: string; answer: string; hints: string[] };
