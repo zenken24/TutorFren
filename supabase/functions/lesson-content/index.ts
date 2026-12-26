@@ -1,5 +1,5 @@
 // lesson-content: the Learn step of a lesson, shown one step at a time.
-//   * steps:    the idea broken into small steps, each with a simple picture (counters, equation, fraction bar,
+//   * steps:    the idea broken into small steps, each with a simple picture (counters, equation, fraction bar, pie, number line, place-value blocks,
 //               vertical sum) - e.g. adding: take two numbers -> put them together -> count.
 //   * examples: 2 worked examples, each also step by step.
 // Generated ONCE per lesson + language from that lesson's textbook pages and cached in lesson_content
@@ -17,11 +17,14 @@ const Body = z.strictObject({ lesson_id: z.string().max(40), language: z.enum(["
 const VISUAL = {
   type: "object",
   properties: {
-    type: { type: "string", enum: ["counters", "equation", "fraction", "column", "none"] },
+    type: { type: "string", enum: ["counters", "equation", "fraction", "pie", "numberline", "place", "column", "none"] },
     groups: { type: "array", items: { type: "integer" }, description: "counters: size of each group (each 0-20)" },
     op: { type: "string", enum: ["+", "-", "×", "÷", ""], description: "counters: how the groups are combined" },
     result: { type: "string", description: "counters/equation: the result to show" },
     numerator: { type: "integer" }, denominator: { type: "integer" },
+    start: { type: "integer", description: "numberline: the number to start at (0-1000)" },
+    jumps: { type: "array", items: { type: "integer" }, description: "numberline: up to 5 jumps, positive to go right (add), negative to go left (subtract)" },
+    value: { type: "integer", description: "place: a whole number 0-9999 drawn as thousands, hundreds, tens and ones blocks" },
     lines: { type: "array", items: { type: "string" }, description: "equation: 1-3 short lines; column: the rows of a vertical sum, last row is the answer" },
   },
   required: ["type"],
@@ -47,7 +50,12 @@ Use ONLY the TEXTBOOK PAGES given; do not invent facts or methods that are not t
   4) write it as a number sentence (equation "3 + 4 = 7"). Each step: a short title, 1-2 short sentences, and a visual.
 - visual types: counters (small numbers only, each group <= 20; op joins them; result optional), equation (1-3 lines),
   fraction (numerator/denominator), column (rows of a vertical sum or product, last row = answer), none.
-  Use a visual in almost every step. Never put more than 20 in one counters group: use equation or column instead.
+  Also: fraction (a bar), pie (a round pie cut in equal slices, numerator shaded, denominator 2-12), numberline (start + jumps: right to add,
+  left to subtract), place (value 0-9999 drawn as thousands/hundreds/tens/ones blocks).
+  VERY VISUAL: EVERY step and EVERY worked-example step must have a real picture, never "none". Pick the picture that shows the idea:
+  adding/subtracting small numbers = counters or numberline; big numbers or place value = place; sharing/grouping = counters;
+  fractions = pie or fraction; long sums = column. The picture carries the idea; the words only say what to look at ("Look at the 3 blue dots.").
+  Never put more than 20 in one counters group: use place, numberline or column instead.
 - examples: exactly 2 worked examples, each with 2-4 steps (same visual types) and the final answer.
 - easy_problem: one EASY problem on the same idea (smaller numbers than the examples), answer as a short value only
   (e.g. "7", "3/4", "12 r 2"), 2 hints that guide without giving the answer.
@@ -91,7 +99,7 @@ serve("lesson-content", async (req, ctx) => {
     try { o = await generateJson<Content>(SCHEMA, `${policy(grade)}\n\n${languageRule(b.language)}`, input, 6000); }
     catch { throw new HttpError(503, "content_unavailable"); }
     const visibleText = JSON.stringify([o.intro, o.steps, o.examples, o.easy_problem, o.practice, o.check])
-      .replace(/"(title|text|visual|type|groups|op|result|numerator|denominator|lines|problem|answer|steps|prompt|hints|difficulty|counters|equation|fraction|column|none)"/g, "");
+      .replace(/"(title|text|visual|type|groups|op|result|numerator|denominator|start|jumps|value|lines|problem|answer|steps|prompt|hints|difficulty|counters|equation|fraction|pie|numberline|place|column|none)"/g, "");
     if (inLanguage(visibleText, b.language)) out = o;
   }
   if (!out) throw new HttpError(503, "content_unavailable"); // never save content in the wrong language

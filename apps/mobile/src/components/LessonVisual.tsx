@@ -2,10 +2,12 @@
 // vertical sums. Kept deliberately plain so a 10-year-old can follow one idea at a time.
 import React from "react";
 import { View } from "react-native";
+import Svg, { Circle, Line, Path, Text as SvgText } from "react-native-svg";
+import { useTranslation } from "react-i18next";
 import { num } from "../i18n";
 import { Text } from "./AppText";
 
-export interface Visual { type: "counters" | "equation" | "fraction" | "column" | "none"; groups?: number[]; op?: string; result?: string; numerator?: number; denominator?: number; lines?: string[] }
+export interface Visual { type: "counters" | "equation" | "fraction" | "pie" | "numberline" | "place" | "column" | "none"; start?: number; jumps?: number[]; value?: number; groups?: number[]; op?: string; result?: string; numerator?: number; denominator?: number; lines?: string[] }
 const GROUP_COLORS = ["#035B7B", "#167B7B", "#FFAA00", "#B0D80B"];
 
 function Dots({ n, color }: { n: number; color: string }) {
@@ -20,8 +22,80 @@ const Big = ({ children, color = "#0E2A33" }: { children: React.ReactNode; color
   <Text style={{ fontSize: 26, fontWeight: "700", color, textAlign: "center" }}>{children}</Text>
 );
 
+// A round pie cut into equal slices; the first n are shaded.
+function Pie({ n, d }: { n: number; d: number }) {
+  const r = 52, c = 60;
+  const pt = (i: number) => [c + r * Math.sin((2 * Math.PI * i) / d), c - r * Math.cos((2 * Math.PI * i) / d)];
+  return (
+    <Svg width={120} height={120} viewBox="0 0 120 120" accessibilityElementsHidden importantForAccessibility="no">
+      <Circle cx={c} cy={c} r={r} fill="#FFFFFF" stroke="#035B7B" strokeWidth={3} />
+      {Array.from({ length: n }).map((_, i) => {
+        const [x1, y1] = pt(i), [x2, y2] = pt(i + 1);
+        return d === 1 ? <Circle key={i} cx={c} cy={c} r={r} fill="#167B7B" /> : <Path key={i} d={`M${c} ${c} L${x1} ${y1} A${r} ${r} 0 ${1 / d > 0.5 ? 1 : 0} 1 ${x2} ${y2} Z`} fill="#167B7B" stroke="#035B7B" strokeWidth={2} />;
+      })}
+      {d > 1 ? Array.from({ length: d }).map((_, i) => { const [x, y] = pt(i); return <Line key={i} x1={c} y1={c} x2={x} y2={y} stroke="#035B7B" strokeWidth={2} />; }) : null}
+    </Svg>
+  );
+}
+// A number line with a curved arrow for every jump (right = add, left = take away).
+function NumberLine({ start, jumps }: { start: number; jumps: number[] }) {
+  const pts = [start]; for (const j of jumps.slice(0, 5)) pts.push(pts[pts.length - 1] + j);
+  const lo = Math.min(...pts), hi = Math.max(...pts) === lo ? lo + 1 : Math.max(...pts);
+  const x = (p: number) => 20 + ((p - lo) / (hi - lo)) * 260;
+  return (
+    <Svg width="100%" height={96} viewBox="0 0 300 96" accessibilityElementsHidden importantForAccessibility="no">
+      <Line x1={10} y1={60} x2={290} y2={60} stroke="#0E2A33" strokeWidth={3} />
+      {pts.map((p, i) => <React.Fragment key={i}>
+        <Line x1={x(p)} y1={52} x2={x(p)} y2={68} stroke="#0E2A33" strokeWidth={3} />
+        <Circle cx={x(p)} cy={60} r={i === 0 || i === pts.length - 1 ? 6 : 3} fill={i === 0 ? "#035B7B" : i === pts.length - 1 ? "#FFAA00" : "#0E2A33"} />
+        <SvgText x={x(p)} y={88} fontSize={16} fontWeight="bold" fill="#0E2A33" textAnchor="middle">{num(p)}</SvgText>
+      </React.Fragment>)}
+      {pts.slice(1).map((p, i) => { const a = x(pts[i]), b = x(p), m = (a + b) / 2;
+        return <React.Fragment key={i}>
+          <Path d={`M${a} 54 Q${m} 4 ${b} 54`} stroke="#167B7B" strokeWidth={3} fill="none" />
+          <Path d={`M${b} 54 l${b > a ? -7 : 7} -2 M${b} 54 l-1 -8`} stroke="#167B7B" strokeWidth={3} fill="none" />
+          <SvgText x={m} y={20} fontSize={15} fontWeight="bold" fill="#167B7B" textAnchor="middle">{jumps[i] >= 0 ? "+" : "−"}{num(Math.abs(jumps[i]))}</SvgText>
+        </React.Fragment>; })}
+    </Svg>
+  );
+}
+// Place value: thousands (big squares), hundreds (squares), tens (rods), ones (dots).
+function PlaceBlocks({ value }: { value: number }) {
+  const { t } = useTranslation();
+  const v = Math.max(0, Math.min(9999, Math.round(value)));
+  const cols = [
+    { n: Math.floor(v / 1000), label: t("place.thousands"), color: "#B0D80B", w: 30, h: 30 },
+    { n: Math.floor(v / 100) % 10, label: t("place.hundreds"), color: "#FFAA00", w: 24, h: 24 },
+    { n: Math.floor(v / 10) % 10, label: t("place.tens"), color: "#167B7B", w: 10, h: 38 },
+    { n: v % 10, label: t("place.ones"), color: "#035B7B", w: 14, h: 14 },
+  ];
+  return (
+    <View className="flex-row justify-center gap-3">
+      {cols.map((c, i) => (
+        <View key={i} className="items-center gap-1" style={{ minWidth: 56 }}>
+          <View className="flex-row flex-wrap justify-center gap-1" style={{ maxWidth: 76, minHeight: 40 }}>
+            {Array.from({ length: c.n }).map((_, k) => <View key={k} style={{ width: c.w, height: c.h, borderRadius: 3, backgroundColor: c.color }} />)}
+          </View>
+          <Text style={{ fontSize: 22, fontWeight: "700", color: c.color === "#B0D80B" ? "#5B6E00" : c.color }}>{num(c.n)}</Text>
+          <Text style={{ fontSize: 12, color: "#4A6670" }}>{c.label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function LessonVisual({ v }: { v?: Visual | null }) {
   if (!v || v.type === "none") return null;
+  if (v.type === "pie" && v.denominator) {
+    const d = Math.max(1, Math.min(12, v.denominator)), n = Math.max(0, Math.min(d, v.numerator ?? 0));
+    return <View className="bg-surface-page rounded-card p-3 gap-1 items-center"><Pie n={n} d={d} /><Big>{num(n)}/{num(d)}</Big></View>;
+  }
+  if (v.type === "numberline" && typeof v.start === "number" && v.jumps?.length) {
+    return <View className="bg-surface-page rounded-card p-3"><NumberLine start={Math.max(0, Math.min(1000, v.start))} jumps={v.jumps.map((j) => Math.max(-1000, Math.min(1000, j)))} /></View>;
+  }
+  if (v.type === "place" && typeof v.value === "number") {
+    return <View className="bg-surface-page rounded-card p-3 gap-1 items-center"><PlaceBlocks value={v.value} /><Big>{num(Math.max(0, Math.min(9999, Math.round(v.value))))}</Big></View>;
+  }
   if (v.type === "counters" && v.groups?.length) {
     const groups = v.groups.slice(0, 4);
     return (

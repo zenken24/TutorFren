@@ -2,6 +2,8 @@
 
 Team Future Frame · AI Builders Congress 2026 · AI Teacher track · Status as of 26 December 2026
 
+For the full technical explanation, see `HOW_IT_WORKS.md`.
+
 ## In one sentence
 TutorFren is a Bangla and English maths tutor for children in Classes 3 to 6 in Bangladesh that teaches from their own NCTB textbook, giving hints and finding gaps instead of handing out answers.
 
@@ -11,7 +13,7 @@ A general chatbot can give a child the answer, can drift away from the school bo
 ## What a child can do
 - **Today:** see one next step, with the reason for it.
 - **Lessons:** Learn (try each example first, then reveal the steps), Try, Practice, and a final check.
-- **Ask:** type "Exercise 5 Ques 3 can't do it", in English or Bangla, and get that exact textbook page plus a first hint. Voice input works too.
+- **Ask:** type "Exercise 5 Ques 3 can't do it", in English or Bangla, and get that exact textbook page plus a first hint. For voice, the child uses the phone keyboard's microphone.
 - **Smarter feedback:** a wrong answer is judged *almost*, *partial* or *wrong*, and the first hint matches the mistake (for example, forgot to carry).
 - **Exams:** get a workbook weighted to weak topics and a day-by-day revision plan.
 
@@ -37,7 +39,7 @@ A general chatbot can give a child the answer, can drift away from the school bo
 | What | Number |
 |---|---|
 | Class 5 textbook index | 10 chapters, 70 lessons, 486 questions |
-| Function tests / database tests / app tests | 105 / 29 / 17, all passing |
+| Function tests / database tests / app tests | 105 / 29 / 20, all passing |
 | Textbook search, right lesson in top 4 | 97.5% of 40 test queries (an easy test) |
 | Best local open model judging explanations | 34 of 62 correct, so we do not use it |
 
@@ -53,6 +55,8 @@ A general chatbot can give a child the answer, can drift away from the school bo
 
 ## Be honest about these
 - This is a prototype. No children have used it in a pilot, so do not claim learning gains.
+- There is no teach-it-back screen in the app yet, and Gemini voice transcription is not connected.
+- Page pictures may fail for Classes 3 and 6, so demo with Class 5.
 - Classes 3, 4 and 6 content is machine-extracted and unverified.
 - Only 8 topic marking guides (rubrics) exist, and no teacher has reviewed them.
 - The hosted version is behind the latest code.

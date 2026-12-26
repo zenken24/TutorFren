@@ -47,15 +47,17 @@ The guardian picks the class when adding a child. Only the primary guardian can 
 |---|---|
 | **Today** | The one adaptive "next step" with a one-line reason, a continue-lesson card, an exam countdown and a weekly progress ring |
 | **Chapters** | All chapters of the child's class with mastery bars → each chapter's lessons (status badges, "Recommended next") and the book's own exercises |
-| **Ask** | Curriculum-only tutor chat with voice input. Typing a book reference like *"Exercise 5 Ques 3 can't do it"* or *"অনুশীলনী ৫ প্রশ্ন ৩"* opens **that exact textbook page**: zoom, swipe to the next page, switch between the Bangla and English books. The tutor then gives the first step as a hint, never the final answer |
+| **Ask** | Curriculum-only tutor chat (voice through the phone keyboard's microphone). Typing a book reference like *"Exercise 5 Ques 3 can't do it"* or *"অনুশীলনী ৫ প্রশ্ন ৩"* opens **that exact textbook page**: zoom, swipe to the next page, switch between the Bangla and English books. The tutor then gives the first step as a hint, never the final answer |
 | **Exams** | Exam planner. Enter the exam name, date, marks, chapters and question pattern to get a workbook weighted to weak topics plus a day-by-day revision routine ending before the exam |
 | **Me** | Strengths, topics to practise, mastery by chapter, language and voice settings, switch user |
 
 ### Lessons: 4 steps
-1. **Learn:** the idea one small step at a time, with **Back / Next**. Each step has a simple picture:
+1. **Learn:** the idea one small step at a time, with **Back / Next**. Every step has a real picture, never a blank (the lesson writer is told to pick the picture that shows the idea):
    - dot counters (e.g. adding: two groups of dots → put them together → count them);
    - equations;
-   - fraction bars;
+   - fraction bars and round **pies** cut into equal slices;
+   - a **number line** with a curved arrow for each jump (right to add, left to take away);
+   - **place-value blocks** (thousands, hundreds, tens, ones);
    - vertical sums.
 
    Then **2 worked examples**. The child **tries each one first**, then the steps open one at a time (**Show next step** / **Show all steps**) and the answer appears at the end. Every step, example and practice question has a **Listen** button that reads it aloud with the phone's own voice (tap again to stop). Every step also has **Explain it another way**, which sends the step to the tutor chat.
@@ -189,7 +191,7 @@ The security rules for contributors are in `CLAUDE.md`. The full design is in `d
 | Lessons | Step-by-step explanation with pictures and 2 worked examples, from that lesson's pages. Written at a young child's reading level (short sentences, everyday objects like mangoes and taka, maths words explained). Generated once per language and cached |
 | Practice | Problems at the right difficulty (easy for "Try", harder for the mastery check). Wrong answers are diagnosed in code: the band (almost / partial / wrong) sets the feedback and the mastery change, and the mistake picks the first hint. Hints before answers |
 | Retrieval | 488 curriculum chunks across Classes 3-6, split at lesson boundaries, plus the prerequisite concept's chunk while the topic is not mastered |
-| Voice | Speech → text in about 2 seconds. The child sees and can edit the text before sending |
+| Voice | The app uses the phone keyboard's voice typing. A Gemini transcription function exists but no screen calls it yet |
 | Textbook lookup | Deterministic parser first; AI only as a fallback for unusual phrasing |
 
 **Retrieval (RAG):**
@@ -344,7 +346,7 @@ Use `-c` (clear cache) after changing any `.env` file or the colour/theme config
 3. Tap **"Open Rafi's learning"**. The phone is set up for Rafi and switches to student mode.
 4. **Today:** see the next step and its reason, then tap **Start**.
 5. **Lesson:** step through **Learn** with Back/Next (pictures and 2 worked examples), then **Try an easy one**, **Practice** and **Show what you know**.
-6. **Ask:** type `Exercise 5 Ques 3 can't do it`. The textbook page opens (pinch to zoom, switch book language), and the tutor gives the first step as a hint. Tap the **mic** to ask by voice.
+6. **Ask:** type `Exercise 5 Ques 3 can't do it`. The textbook page opens (pinch to zoom, switch book language), and the tutor gives the first step as a hint. Tap **Speak** to use the keyboard's microphone.
 7. **Language:** tap **EN / বাং** in the header. Everything switches, including lessons and tutor replies.
 8. **Exams:** plan an exam to get a workbook and a day-by-day routine.
 9. **Switch user** returns to the picker. Guardian mode asks for the fingerprint/PIN again.
@@ -373,6 +375,8 @@ Function, database, app, typecheck, lint and invariant results are from 26 Decem
 ## 9. Project status
 
 - **Hosted Supabase is behind this code** (checked 26 Dec 2026): migrations `…009_multi_grade` and `…010_contextual_graph_rag` are not applied, `student-update-grade` is not deployed, and the deployed functions date from 20 November.
+- **Built but not connected to a screen:** teach-it-back (`explanation-check`) and Gemini transcription (`transcribe`).
+- **Known app issue:** page pictures assume Class 5 numbering (`PageCard.tsx`), so Classes 3 and 6 may show missing or wrong pages.
 - **Content needs review:** 8 draft concept rubrics, unverified OCR question text, Bangla UI wording.
 - **Before real children use it:** see Part I of `docs/NEXT_STEPS.md`.
 

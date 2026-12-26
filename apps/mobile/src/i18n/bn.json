@@ -344,5 +344,9 @@
  "lesson.gotIt": "বুঝেছি",
  "listen.play": "শোনো",
  "listen.stop": "থামাও",
- "listen.noVoice": "এই ফোনে এই ভাষার কণ্ঠস্বর নেই। ফোনের Settings-এ Text-to-speech খুঁজে সেটা যোগ করো।"
+ "listen.noVoice": "এই ফোনে এই ভাষার কণ্ঠস্বর নেই। ফোনের Settings-এ Text-to-speech খুঁজে সেটা যোগ করো।",
+ "place.thousands": "হাজার",
+ "place.hundreds": "শতক",
+ "place.tens": "দশক",
+ "place.ones": "একক"
 }

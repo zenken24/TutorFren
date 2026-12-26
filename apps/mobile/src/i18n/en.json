@@ -344,5 +344,9 @@
  "lesson.gotIt": "Got it",
  "listen.play": "Listen",
  "listen.stop": "Stop",
- "listen.noVoice": "This phone has no voice for this language yet. Open the phone's Settings, find Text-to-speech, and add it."
+ "listen.noVoice": "This phone has no voice for this language yet. Open the phone's Settings, find Text-to-speech, and add it.",
+ "place.thousands": "Thousands",
+ "place.hundreds": "Hundreds",
+ "place.tens": "Tens",
+ "place.ones": "Ones"
 }
