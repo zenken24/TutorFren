@@ -391,7 +391,7 @@ Use `-c` (clear cache) after changing any `.env` file or the colour/theme config
 |---|---|---|
 | Function unit tests: textbook resolver (40+ phrasings, every question maps to a valid page), redaction, mastery rules, mistake diagnosis and hints, exam planner, language guard | `npm run test:functions` | **108 / 108 pass** |
 | Database access tests (pgTAP): child isolation, guardian limits, consent, hidden answers, sign-up roles | `npx supabase test db` | **32 / 32 pass** |
-| End-to-end against the running backend: roles, consent, pairing, shared phones, lookup, tutor, planner, summary, export, delete | `npm run smoke` | 36 checks (last recorded pass; not re-run on 26 Dec 2026) |
+| End-to-end against the running backend: roles, consent, pairing, shared phones, lookup, tutor, planner, summary, export, delete | `npm run smoke` | **39 / 39 pass** (26 Dec 2026, local stack) |
 | App tests: client separation, translation completeness, crash-report scrubbing, voice-file deletion, worked-example answer check, read-aloud text | `npm run test:mobile` | **20 / 20 pass** |
 | Typecheck (functions + app) | `npm run typecheck` | clean |
 | Lint | `npm run lint` | 0 errors, 3 warnings |
