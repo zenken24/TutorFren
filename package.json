@@ -32,7 +32,7 @@
     "app": "npm --prefix apps/mobile run start"
   },
   "devDependencies": {
-    "deno": "^2.9.6",
+    "deno": "^2.9.10",
     "supabase": "^3.1.0"
   }
 }
